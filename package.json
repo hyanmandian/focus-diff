@@ -30,6 +30,6 @@
   },
   "devDependencies": {
     "minimatch": "^11.0.12",
-    "multimatch": "^7.0.0"
+    "multimatch": "^8.0.0"
   }
 }

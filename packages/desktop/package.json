@@ -55,7 +55,7 @@
     "knip": "^6.43.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@^1.4.0",
     "vite-plus": "1.4.0"
   },
   "engines": {

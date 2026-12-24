@@ -181,6 +181,33 @@ test("moves between files with j and k", async ({ page }) => {
   await expect(tree.getByRole("treeitem", { name: /^promo\.go/u })).toHaveAttribute("aria-selected", "true");
 });
 
+test("the + beside a line comments on it, and dragging it takes in more lines", async ({ page }) => {
+  await openDiff(page);
+  await page
+    .getByRole("tree", { name: "Files" })
+    .getByRole("treeitem", { name: /^cart\.ts/u })
+    .click();
+  const file = fileDiff(page, "src/checkout/cart.ts");
+  const number = (line: number) => file.locator(`[data-line-type="change-addition"][data-column-number="${line}"]`);
+  const plus = file.getByRole("button", { name: "Comment on this line" });
+
+  await settled(number(12));
+  await number(12).hover();
+  await plus.click();
+  await expect(page.getByRole("tablist", { name: "On line 12", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+
+  await settled(number(12));
+  await number(12).hover();
+  const [from, to] = await Promise.all([plus.boundingBox(), number(14).boundingBox()]);
+  if (!from || !to) throw new Error("The + isn't on screen");
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByRole("tablist", { name: "On lines 12–14" })).toBeVisible();
+});
+
 test("selecting lines opens the comment box, to comment or to ask", async ({ page }) => {
   await openDiff(page);
   await page

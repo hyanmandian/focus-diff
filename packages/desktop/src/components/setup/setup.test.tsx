@@ -159,6 +159,7 @@ describe("Setup", () => {
     await user.click(await screen.findByRole("button", { name: "Sign in later" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Choose what to watch");
     for (const box of screen.getAllByRole("checkbox"))
+      // oxlint-disable-next-line eslint/no-await-in-loop -- one person clicks one box at a time
       if (box.getAttribute("aria-checked") === "true") await user.click(box);
     enter(screen.getByRole("heading", { level: 1 }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Choose what to watch");

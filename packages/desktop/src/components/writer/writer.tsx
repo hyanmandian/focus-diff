@@ -583,7 +583,7 @@ export function MarkdownField({
                 if (point?.offsetNode === el) el.setSelectionRange(point.offset, point.offset);
                 attach([...e.dataTransfer.files]);
               }}
-              className="resize-y field-sizing-fixed"
+              className="field-sizing-fixed resize-y"
             />
             {open ? (
               <ul

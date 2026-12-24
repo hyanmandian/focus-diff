@@ -271,6 +271,7 @@ export function useConversation({
           throw new Error(t("review.branchMoved"), { cause: e });
         }
         if (e instanceof SuggestionError)
+          // oxlint-disable-next-line unicorn/prefer-type-error -- the suggestions are wrong for this diff, not of a wrong type
           throw new Error(t(e.reason === "overlap" ? "review.suggestionsOverlap" : "review.suggestionOutside"), {
             cause: e,
           });

@@ -127,7 +127,7 @@ export const PullRow = memo(function PullRow({
     if (!arriving) return;
     const el = ref.current!;
     el.classList.remove("arrive");
-    void el.offsetWidth;
+    el.getBoundingClientRect();
     el.classList.add("arrive");
     const done = () => {
       el.classList.remove("arrive");

@@ -613,9 +613,9 @@ describe("NewComment", () => {
       const user = userEvent.setup();
       newComment({ ask: vi.fn<Ask>() });
       await user.click(tab("Ask Claude"));
-      expect(question().className).toMatch(/\bresize-y\b/);
-      expect(question().className).toMatch(/\bfield-sizing-fixed\b/);
-      expect(question().className).not.toMatch(/\bfield-sizing-content\b/);
+      expect(question().className).toMatch(/\bresize-y\b/u);
+      expect(question().className).toMatch(/\bfield-sizing-fixed\b/u);
+      expect(question().className).not.toMatch(/\bfield-sizing-content\b/u);
     });
 
     it("asks with Enter, keeps the conversation going, and turns an answer into a comment", async () => {

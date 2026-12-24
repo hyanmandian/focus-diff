@@ -149,9 +149,7 @@ fn drawn(focus: f32, dot: bool) -> Image<'static> {
 }
 
 fn show(tray: &TrayIcon, image: Image<'static>) {
-    let _ = tray.set_icon(Some(image));
-    #[cfg(target_os = "macos")]
-    let _ = tray.set_icon_as_template(true);
+    let _ = tray.set_icon_templated(Some(image));
 }
 
 static COUNTDOWN: Mutex<Option<i64>> = Mutex::new(None);

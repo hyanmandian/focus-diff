@@ -446,9 +446,6 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
       unsafeCSS: `${RENDERED_CSS}\n${GUTTER_CSS}\n${FIND_CSS}`,
       onPostRender: (node: HTMLElement) => {
         labelExpandButtons(node, t);
-        for (const button of node.querySelectorAll<HTMLButtonElement>("[data-utility-button]")) {
-          if (!button.getAttribute("aria-label")) button.setAttribute("aria-label", t("review.commentOnLine"));
-        }
         if (found.current.query) paintFound(viewer.current?.getInstance(), found.current);
       },
       enableLineSelection: commentable,
@@ -463,6 +460,9 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
         if (range && latest?.item) setOpen(pull, { path: latest.item.id, range });
       },
       onLineEnter: (line: OnLineEnterLeaveProps | OnDiffLineEnterLeaveProps, context?: { item?: { id: string } }) => {
+        line.numberElement
+          .querySelector("[data-utility-button]")
+          ?.setAttribute("aria-label", t("review.commentOnLine"));
         if (context?.item && "annotationSide" in line)
           hovered.current = { path: context.item.id, side: line.annotationSide, line: line.lineNumber };
       },

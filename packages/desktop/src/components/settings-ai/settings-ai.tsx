@@ -67,6 +67,7 @@ export function Ai({ config, onChange }: { config: Config; onChange: (c: Config)
     }
   }, []);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- it sets state only once the AIs have answered (awaited)
     void load();
   }, [load]);
   const check = () => {

@@ -13,10 +13,10 @@ describe("Textarea", () => {
   });
 
   it("lets field-sizing-fixed win over the content default, so a resize grip can stick", () => {
-    render(<Textarea aria-label="Comment" className="resize-y field-sizing-fixed" />);
+    render(<Textarea aria-label="Comment" className="field-sizing-fixed resize-y" />);
     const field = screen.getByLabelText<HTMLTextAreaElement>("Comment");
-    expect(field.className).toMatch(/\bresize-y\b/);
-    expect(field.className).toMatch(/\bfield-sizing-fixed\b/);
-    expect(field.className).not.toMatch(/\bfield-sizing-content\b/);
+    expect(field.className).toMatch(/\bresize-y\b/u);
+    expect(field.className).toMatch(/\bfield-sizing-fixed\b/u);
+    expect(field.className).not.toMatch(/\bfield-sizing-content\b/u);
   });
 });

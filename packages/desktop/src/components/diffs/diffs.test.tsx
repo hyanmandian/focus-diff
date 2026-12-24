@@ -31,7 +31,10 @@ type Options = {
   enableLineSelection: boolean;
   onGutterUtilityClick?: (range: SelectedLineRange, latest?: { item?: { id: string } }) => void;
   onLineSelectionEnd: (range: SelectedLineRange | null, latest?: { item?: { id: string } }) => void;
-  onLineEnter: (line: { lineNumber: number; annotationSide?: "additions" | "deletions" }, context?: object) => void;
+  onLineEnter: (
+    line: { lineNumber: number; numberElement: HTMLElement; annotationSide?: "additions" | "deletions" },
+    context?: object,
+  ) => void;
   onLineLeave: () => void;
   onPostRender: (node: HTMLElement) => void;
   loadDiffFiles?: (diff: { name: string; type: string }) => Promise<{
@@ -345,9 +348,10 @@ const pick = (path: string, range: SelectedLineRange) => {
     options().onLineSelectionEnd(range, { item: { id: path } });
   });
 };
+const numberElement = document.createElement("div");
 const over = (path: string, lineNumber: number, side: "additions" | "deletions" = "additions") => {
   act(() => {
-    options().onLineEnter({ lineNumber, annotationSide: side }, { item: { id: path } });
+    options().onLineEnter({ lineNumber, numberElement, annotationSide: side }, { item: { id: path } });
   });
 };
 const rect = (top: number, height: number) => new DOMRect(0, top, 100, height);
@@ -573,6 +577,22 @@ describe("Diffs", () => {
         );
       });
       expect(file(CART.path).querySelector('[data-at="additions:4"]')).toBeTruthy();
+    });
+
+    it("names the + the library puts beside the line under the pointer", () => {
+      draw();
+      const line = document.createElement("div");
+      line.innerHTML = "<button data-utility-button></button>";
+      options().onLineEnter({ lineNumber: 1, numberElement: line, annotationSide: "additions" });
+      expect(line.querySelector("button")?.getAttribute("aria-label")).toBe("Comment on this line");
+    });
+
+    it("leaves a click on a + that belongs to no file alone", () => {
+      draw();
+      act(() => {
+        options().onGutterUtilityClick?.({ start: 1, end: 1 });
+      });
+      expect(screen.queryByText(/New comment/u)).toBeNull();
     });
 
     it("comments on lines dragged from the + beside them", () => {
@@ -880,8 +900,8 @@ describe("Diffs", () => {
       over(CART.path, 3);
       act(() => {
         options().onLineLeave();
-        options().onLineEnter({ lineNumber: 1 }, { item: { id: README.path } });
-        options().onLineEnter({ lineNumber: 1, annotationSide: "additions" });
+        options().onLineEnter({ lineNumber: 1, numberElement }, { item: { id: README.path } });
+        options().onLineEnter({ lineNumber: 1, numberElement, annotationSide: "additions" });
       });
       const trigger = screen.getByTestId("code-view");
       fireEvent.contextMenu(trigger.parentElement!);

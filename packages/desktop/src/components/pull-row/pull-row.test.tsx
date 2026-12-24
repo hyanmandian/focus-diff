@@ -6,6 +6,9 @@ import { PullRow } from "@/components/pull-row/pull-row";
 import { TEMPLATES, type Queue, type QueueKind } from "@/utils/config/config";
 import type { Event, Item, PullRequest } from "@/utils/engine/engine";
 import { mockCommands } from "@/utils/fake-platform/fake-platform";
+import { watchRow } from "@/utils/in-view/in-view";
+
+vi.mock("@/utils/in-view/in-view", () => ({ watchRow: vi.fn<typeof watchRow>(() => () => {}) }));
 
 const HOUR = 3_600_000;
 let serial = 0;
@@ -375,4 +378,22 @@ describe("PullRow", () => {
     setup({ item: one });
     expect(screen.getByText(one.pr.title).className).toContain("text-muted-foreground");
   });
+});
+
+it("is only a button with its title until it's near the screen, and complete from then on", () => {
+  setup({ item: item({}, { comments: 3 }), first: false });
+  const button = screen.getByRole("button", { name: "Keep the promo code when the cart changes" });
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  const onNear = vi.mocked(watchRow).mock.lastCall![1];
+  act(() => {
+    onNear(false);
+  });
+  expect(screen.getAllByRole("button")).toEqual([button]);
+  act(() => {
+    onNear(true);
+  });
+  expect(screen.getByRole("checkbox")).toBeTruthy();
+  expect(screen.getAllByRole("button")).toHaveLength(2);
+  expect(button.isConnected).toBe(true);
+  expect(button.textContent).toContain("ana");
 });

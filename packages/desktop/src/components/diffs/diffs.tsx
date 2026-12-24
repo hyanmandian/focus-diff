@@ -1,6 +1,5 @@
 import type { OnScreen } from "@focus-diff/core/active-time";
 import {
-  getSingularPatch,
   parseDiffFromFile,
   type CodeViewItem,
   type DiffLineAnnotation,
@@ -37,11 +36,11 @@ import { labelExpandButtons } from "@/utils/expand-buttons/expand-buttons";
 import { rangesIn, type FindMatch } from "@/utils/find/find";
 import { i18n, useT, type T } from "@/utils/i18n/i18n";
 import { typing } from "@/utils/keys/keys";
+import { parsePatch } from "@/utils/patches/patches";
 import { diffLink, permalink } from "@/utils/permalink/permalink";
 import { findingSide, placeThread, shows, type Placement } from "@/utils/placement/placement";
 import { lineRange } from "@/utils/range/range";
 import type { Draft, ReviewFile, Thread } from "@/utils/review/review";
-import { ignoreWhitespace } from "@/utils/whitespace/whitespace";
 
 type Annotation =
   | { kind: "thread"; thread: Thread; moved: boolean }
@@ -171,7 +170,7 @@ class Cache {
       entry = {
         patch: file.patch,
         whitespace,
-        diff: getSingularPatch(whitespace ? ignoreWhitespace(file.patch) : file.patch),
+        diff: parsePatch(file, whitespace),
       };
       this.parsed.set(file.path, entry);
     }

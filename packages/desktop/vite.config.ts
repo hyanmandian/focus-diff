@@ -18,6 +18,8 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  // As a module, the diffs' worker loads what it needs. As one file it carried every language, 11 MB, once per worker.
+  worker: { format: "es" },
   build: {
     target: "safari16",
     rollupOptions: {

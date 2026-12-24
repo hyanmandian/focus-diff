@@ -97,6 +97,8 @@ const shortName = (repo: string, all: string[]) => {
   return all.filter((r) => r.endsWith(`/${name}`)).length > 1 ? repo : name;
 };
 
+const FIRST = 15;
+
 const TOOL =
   "rounded-full text-muted-foreground active:bg-foreground/8 aria-expanded:bg-foreground/8 aria-expanded:text-foreground dark:active:bg-foreground/10";
 
@@ -297,6 +299,7 @@ export function Panel() {
   useLayoutEffect(() => {
     shownRef.current = inOrder;
   });
+  const first = new Set(inOrder.slice(0, FIRST).map((i) => i.pr.id));
   const pending = new Set<string>();
   if (shift && anchor && hovered && anchor !== hovered) {
     const from = inOrder.findIndex((i) => i.pr.id === anchor);
@@ -355,6 +358,7 @@ export function Panel() {
         onPick={pick}
         onHover={setHovered}
         stack={stacks.get(item.pr.id)}
+        first={first.has(item.pr.id)}
       />
     </li>
   );

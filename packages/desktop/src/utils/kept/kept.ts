@@ -2,6 +2,7 @@ import type { Details } from "@/utils/details/details";
 import { hash, patchHash } from "@/utils/hashes/hashes";
 import { invoke } from "@/utils/platform/platform";
 import type { ReviewFile, Thread } from "@/utils/review/review";
+import { inSlices } from "@/utils/slices/slices";
 
 export type Kept = { details: Details; files: ReviewFile[]; threads: Thread[] };
 
@@ -62,6 +63,7 @@ const withLatest = <T>(list: Record<string, T>, key: string, value: T) => {
 export async function keep(id: string, kept: Kept, updatedAt?: string) {
   if (!isId(id)) return;
   try {
+    await inSlices(kept.files, (file) => void patchHash(file));
     const written = read<Written>(WRITTEN, {});
     const before = written[id];
     const fresh = before && Date.now() - before.at < REWRITE_AFTER;

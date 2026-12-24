@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu/dropdown-menu";
 import { copyText } from "@/hooks/use-conversation/use-conversation";
+import { useNear } from "@/hooks/use-near/use-near";
 import { avatar } from "@/utils/avatar/avatar";
 import { bridge } from "@/utils/bridge/bridge";
 import { cn } from "@/utils/cn/cn";
@@ -100,6 +101,7 @@ type Props = {
   pending?: boolean;
   onHover?: (id: string | null) => void;
   stack?: StackPlace | undefined;
+  first?: boolean;
 };
 
 export const PullRow = memo(function PullRow({
@@ -116,10 +118,12 @@ export const PullRow = memo(function PullRow({
   pending = false,
   onHover,
   stack,
+  first = true,
 }: Props) {
   const { pr } = item;
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
+  const near = useNear(ref, first || arriving);
   const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ahead = () => void prefetch(pr.id, pr.repository.nameWithOwner, pr.number, pr.updatedAt);
 
@@ -165,26 +169,31 @@ export const PullRow = memo(function PullRow({
       onPointerLeave={() => onHover?.(null)}
       className="group relative isolate rounded-[8px]"
     >
-      <div
-        aria-hidden
-        onClick={(e) => {
-          onPick(item, !picked, e.shiftKey);
-        }}
-        onMouseDown={(e) => {
-          if (e.shiftKey) e.preventDefault();
-        }}
-        className="absolute inset-y-0 left-0 z-10 w-11 cursor-default"
-      />
-      <input
-        type="checkbox"
-        tabIndex={-1}
-        checked={picked}
-        onChange={(e) => {
-          onPick(item, e.target.checked);
-        }}
-        aria-label={t("panel.select", { title: pr.title })}
-        className="pointer-events-none absolute top-3 left-[18px] z-10 m-0 size-4 cursor-default accent-(--primary) opacity-0 group-hover:opacity-100 group-has-[[data-row]:focus-visible]:opacity-100 group-data-pending:opacity-100 group-data-picked:opacity-100 group-data-selecting:opacity-100"
-      />
+      {near ? (
+        <>
+          {" "}
+          <div
+            aria-hidden
+            onClick={(e) => {
+              onPick(item, !picked, e.shiftKey);
+            }}
+            onMouseDown={(e) => {
+              if (e.shiftKey) e.preventDefault();
+            }}
+            className="absolute inset-y-0 left-0 z-10 w-11 cursor-default"
+          />
+          <input
+            type="checkbox"
+            tabIndex={-1}
+            checked={picked}
+            onChange={(e) => {
+              onPick(item, e.target.checked);
+            }}
+            aria-label={t("panel.select", { title: pr.title })}
+            className="pointer-events-none absolute top-3 left-[18px] z-10 m-0 size-4 cursor-default accent-(--primary) opacity-0 group-hover:opacity-100 group-has-[[data-row]:focus-visible]:opacity-100 group-data-pending:opacity-100 group-data-picked:opacity-100 group-data-selecting:opacity-100"
+          />
+        </>
+      ) : null}
       <button
         type="button"
         data-row
@@ -214,15 +223,19 @@ export const PullRow = memo(function PullRow({
         ) : null}
         {unread ? <span className="sr-only">{t("panel.unread")}</span> : null}
         <span className="contents group-hover:[&>*]:invisible group-has-[[data-row]:focus-visible]:[&>*]:invisible group-data-pending:[&>*]:invisible group-data-picked:[&>*]:invisible group-data-selecting:[&>*]:invisible">
-          {mine ? (
-            <span
-              className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground/8 text-muted-foreground"
-              aria-hidden
-            >
-              <GitPullRequest className="size-3.5" />
-            </span>
+          {near ? (
+            mine ? (
+              <span
+                className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground/8 text-muted-foreground"
+                aria-hidden
+              >
+                <GitPullRequest className="size-3.5" />
+              </span>
+            ) : (
+              <Avatar actor={pr.author} />
+            )
           ) : (
-            <Avatar actor={pr.author} />
+            <span className="size-6 shrink-0" />
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -239,94 +252,106 @@ export const PullRow = memo(function PullRow({
             className="flex h-[18px] min-w-0 flex-wrap items-center overflow-hidden text-callout leading-[18px] text-muted-foreground"
             title={teams.length > 0 ? t("panel.askedOf", { teams: t.list(teams) }) : undefined}
           >
-            <span className="shrink-0 tabular-nums">#{pr.number}</span>
-            {stack ? (
-              <Part
-                tone="purple"
-                className="gap-1 tabular-nums"
-                title={t("panel.stackPlaceTip", { index: stack.index + 1, total: stack.size })}
-              >
-                <Layers className="size-3.5" aria-hidden />
-                <span className="sr-only">
-                  {t("panel.stackPlaceTip", { index: stack.index + 1, total: stack.size })}
-                </span>
-                <span aria-hidden>{t("panel.stackPlace", { index: stack.index + 1, total: stack.size })}</span>
-              </Part>
-            ) : null}
-            {!mine && pr.author ? (
-              <Part className="max-w-[16ch]">
-                <span className="truncate">{pr.author.login}</span>
-              </Part>
-            ) : null}
-            {minutes === null ? null : (
-              <Part
-                className="text-foreground tabular-nums"
-                title={t("panel.aboutToReview", { time: t.duration(minutes).replace(/^~/u, "") })}
-              >
-                {t.duration(minutes)}
-              </Part>
-            )}
-            {queue.kind === "merged" && pr.mergedBy ? (
-              <Part>{t("panel.mergedBy", { name: firstName(pr.mergedBy, t) })}</Part>
-            ) : null}
-            {late ? (
-              <Part tone="amber" title={t("panel.waitingTip", { time: waited })}>
-                {t("panel.waiting", { time: waited })}
-              </Part>
-            ) : null}
-            {kinds.slice(0, 2).map((k) => (
-              <Part key={k} tone={EVENT_TONES[k]} title={t(`events.long.${k}`)}>
-                {t(`events.tag.${k}`)}
-              </Part>
-            ))}
-            {status ? (
-              <Part tone={STATUS_TONES[status]} title={t(`events.statusLong.${status}`)}>
-                {t(`events.status.${status}`)}
-              </Part>
-            ) : null}
-            {ci ? <Part tone="red">{t("panel.ciFailed")}</Part> : null}
-            {teams.length > 0 ? (
-              <Part className="max-w-[24ch]">
-                <span className="truncate">
-                  {t("panel.via", { team: teams[0]!.split("/")[1]! })}
-                  {teams.length > 1 ? ` +${teams.length - 1}` : ""}
-                </span>
-              </Part>
+            {near ? (
+              <>
+                {" "}
+                <span className="shrink-0 tabular-nums">#{pr.number}</span>
+                {stack ? (
+                  <Part
+                    tone="purple"
+                    className="gap-1 tabular-nums"
+                    title={t("panel.stackPlaceTip", { index: stack.index + 1, total: stack.size })}
+                  >
+                    <Layers className="size-3.5" aria-hidden />
+                    <span className="sr-only">
+                      {t("panel.stackPlaceTip", { index: stack.index + 1, total: stack.size })}
+                    </span>
+                    <span aria-hidden>{t("panel.stackPlace", { index: stack.index + 1, total: stack.size })}</span>
+                  </Part>
+                ) : null}
+                {!mine && pr.author ? (
+                  <Part className="max-w-[16ch]">
+                    <span className="truncate">{pr.author.login}</span>
+                  </Part>
+                ) : null}
+                {minutes === null ? null : (
+                  <Part
+                    className="text-foreground tabular-nums"
+                    title={t("panel.aboutToReview", { time: t.duration(minutes).replace(/^~/u, "") })}
+                  >
+                    {t.duration(minutes)}
+                  </Part>
+                )}
+                {queue.kind === "merged" && pr.mergedBy ? (
+                  <Part>{t("panel.mergedBy", { name: firstName(pr.mergedBy, t) })}</Part>
+                ) : null}
+                {late ? (
+                  <Part tone="amber" title={t("panel.waitingTip", { time: waited })}>
+                    {t("panel.waiting", { time: waited })}
+                  </Part>
+                ) : null}
+                {kinds.slice(0, 2).map((k) => (
+                  <Part key={k} tone={EVENT_TONES[k]} title={t(`events.long.${k}`)}>
+                    {t(`events.tag.${k}`)}
+                  </Part>
+                ))}
+                {status ? (
+                  <Part tone={STATUS_TONES[status]} title={t(`events.statusLong.${status}`)}>
+                    {t(`events.status.${status}`)}
+                  </Part>
+                ) : null}
+                {ci ? <Part tone="red">{t("panel.ciFailed")}</Part> : null}
+                {teams.length > 0 ? (
+                  <Part className="max-w-[24ch]">
+                    <span className="truncate">
+                      {t("panel.via", { team: teams[0]!.split("/")[1]! })}
+                      {teams.length > 1 ? ` +${teams.length - 1}` : ""}
+                    </span>
+                  </Part>
+                ) : null}
+              </>
             ) : null}
           </span>
         </span>
         <span className="flex min-w-10 shrink-0 flex-col items-end gap-1 text-callout leading-[18px] whitespace-nowrap text-muted-foreground tabular-nums">
-          <span>{t.since(when)}</span>
-          {pr.comments ? (
-            <span
-              className="inline-flex items-center gap-1 group-focus-within:invisible group-hover:invisible"
-              aria-label={t("common.comments", { count: pr.comments })}
-            >
-              <MessageSquare className="size-3.5" aria-hidden />
-              {pr.comments}
-            </span>
+          {near ? (
+            <>
+              {" "}
+              <span>{t.since(when)}</span>
+              {pr.comments ? (
+                <span
+                  className="inline-flex items-center gap-1 group-focus-within:invisible group-hover:invisible"
+                  aria-label={t("common.comments", { count: pr.comments })}
+                >
+                  <MessageSquare className="size-3.5" aria-hidden />
+                  {pr.comments}
+                </span>
+              ) : null}
+            </>
           ) : null}
         </span>
       </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          className="absolute right-2 bottom-1.5 grid size-6 cursor-default place-items-center rounded-[6px] text-muted-foreground opacity-0 focus-ring outline-none group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-foreground/8 data-[popup-open]:bg-foreground/8 data-[popup-open]:opacity-100"
-          aria-label={t("panel.more", { title: pr.title })}
-        >
-          <Ellipsis className="size-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => void bridge.openUrl(pr.url)}>{t("panel.openOnGitHub")}</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => void copyText(pr.url)}>{t("panel.copyLink")}</DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              onDismiss(item);
-            }}
+      {near ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            className="absolute right-2 bottom-1.5 grid size-6 cursor-default place-items-center rounded-[6px] text-muted-foreground opacity-0 focus-ring outline-none group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-foreground/8 data-[popup-open]:bg-foreground/8 data-[popup-open]:opacity-100"
+            aria-label={t("panel.more", { title: pr.title })}
           >
-            {queue.kind === "merged" ? t("panel.markSeen") : t("panel.ignore")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <Ellipsis className="size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => void bridge.openUrl(pr.url)}>{t("panel.openOnGitHub")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => void copyText(pr.url)}>{t("panel.copyLink")}</DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                onDismiss(item);
+              }}
+            >
+              {queue.kind === "merged" ? t("panel.markSeen") : t("panel.ignore")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
     </div>
   );
 });

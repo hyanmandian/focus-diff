@@ -99,6 +99,7 @@ import { keep, readKept, type Kept } from "@/utils/kept/kept";
 import { tabKeys, typing } from "@/utils/keys/keys";
 import { stepFile } from "@/utils/navigate/navigate";
 import { isMac, primary, shortcut } from "@/utils/os/os";
+import { parseAhead } from "@/utils/patches/patches";
 import {
   commentNow,
   loadFiles,
@@ -432,6 +433,11 @@ export function Review({ target }: { target: Target }) {
   );
   const last = useRef<Kept | null>(null);
   const load = useCallback(async () => {
+    const showFiles = async (got: ReviewFile[]) => {
+      await parseAhead(got);
+      setFiles(got);
+      return got;
+    };
     const onGitHub = loadViewed(ref).catch(() => null);
     const asked = loadDetails(repo, number);
     try {
@@ -440,8 +446,9 @@ export function Review({ target }: { target: Target }) {
         before = await readKept(prId);
         if (before && !last.current) {
           setDetails(before.details);
-          setFiles(before.files);
           setThreads(before.threads);
+          await parseAhead(before.files);
+          setFiles(before.files);
           performance.mark("kept");
         }
       }
@@ -451,7 +458,7 @@ export function Review({ target }: { target: Target }) {
         setDetails(d);
         const sameFiles = before.details.headRefOid === d.headRefOid && before.details.baseRefName === d.baseRefName;
         [f, th] = await Promise.all([
-          sameFiles ? before.files : loadFiles(ref, d.changedFiles).then((got) => (setFiles(got), got)),
+          sameFiles ? before.files : loadFiles(ref, d.changedFiles).then(showFiles),
           before.details.updatedAt === d.updatedAt
             ? before.threads
             : loadThreads(ref).then((got) => (setThreads(got), got)),
@@ -459,7 +466,7 @@ export function Review({ target }: { target: Target }) {
       } else {
         [d, f, th] = await Promise.all([
           asked.then((got) => (setDetails(got), got)),
-          loadFiles(ref).then((got) => (setFiles(got), got)),
+          loadFiles(ref).then(showFiles),
           loadThreads(ref).then((got) => (setThreads(got), got)),
         ]);
       }
@@ -606,7 +613,14 @@ export function Review({ target }: { target: Target }) {
     requestAnimationFrame(() => diffs.current?.scrollToTop());
   };
   const fileAt = useMemo(() => new Map((files ?? []).map((f) => [f.path, f])), [files]);
-  const isViewed = useCallback((f: ReviewFile) => viewed[f.path] === patchHash(pullFileOf(f)), [viewed, pullFileOf]);
+  const isViewed = useCallback(
+    (f: ReviewFile) => {
+      const mine = viewed[f.path];
+      const whole = pullFileOf(f);
+      return Boolean(mine) && mine === patchHash(whole);
+    },
+    [viewed, pullFileOf],
+  );
   const repoFilters = useMemo(() => filtersFor(config?.filters ?? [], repo), [config, repo]);
   const chosen = useMemo(() => {
     const ids = keptSelection(kept);

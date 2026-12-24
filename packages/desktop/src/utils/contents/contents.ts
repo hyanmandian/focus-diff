@@ -4,6 +4,7 @@ import type { PullRef } from "@/utils/review/review";
 
 export type Source = { repo: string; head: string; base: () => Promise<string> };
 
+const FILES = 100;
 const files = new Map<string, Promise<Uint8Array | null>>();
 
 export function fileAt(repo: string, sha: string, path: string): Promise<Uint8Array | null> {
@@ -19,6 +20,7 @@ export function fileAt(repo: string, sha: string, path: string): Promise<Uint8Ar
       },
     );
     files.set(key, known);
+    if (files.size > FILES) files.delete(files.keys().next().value!);
   }
   return known;
 }

@@ -95,6 +95,12 @@ const MOST_UNDONE: usize = 50;
 const FIRST_BACKOFF: i64 = 5 * 60_000;
 const LONGEST_BACKOFF: i64 = 30 * 60_000;
 
+/// `GitHub`'s own wait the first time; limited again right after a short one, longer each time.
+fn paused(left: Duration, backoff: i64) -> i64 {
+    let left = i64::try_from(left.as_millis()).unwrap_or(backoff);
+    if backoff > FIRST_BACKOFF { left.max(backoff) } else { left }
+}
+
 pub struct Watch {
     sender: Sender<Message>,
     state: Arc<Mutex<State>>,
@@ -547,7 +553,7 @@ impl Worker {
                     tr!("GitHub signed you out", "O GitHub desconectou você")
                 } else if failure.rate_limited() {
                     state.backoff = (state.backoff * 2).clamp(FIRST_BACKOFF, LONGEST_BACKOFF);
-                    let wait = auth.pause_left("/graphql").map_or(state.backoff, |left| i64::try_from(left.as_millis()).unwrap_or(state.backoff));
+                    let wait = auth.pause_left("/graphql").map_or(state.backoff, |left| paused(left, state.backoff));
                     state.retry_at = now() + wait;
                     let minutes = (wait / 60_000).max(1);
                     tr!("GitHub asked Focus Diff to slow down: trying again in {minutes} minutes", "O GitHub pediu para o Focus Diff ir mais devagar: tentando de novo em {minutes} minutos")

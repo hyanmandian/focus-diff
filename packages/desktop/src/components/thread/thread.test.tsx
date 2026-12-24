@@ -163,6 +163,25 @@ describe("Composer", () => {
     expect(field.value).toBe("> Said\n\n");
   });
 
+  it("keeps what you write while the last one is still going", async () => {
+    const user = userEvent.setup();
+    const sending = deferred();
+    render(<Composer keep="comment:next" placeholder="Comment" submitLabel="Send" onSubmit={() => sending.promise} />);
+    const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Comment" });
+    await user.type(field, "First");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await user.type(field, " and more");
+    await act(async () => {
+      sending.resolve();
+      await sending.promise;
+    });
+    expect(field.value).toBe("First and more");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => {
+      expect(field.value).toBe("");
+    });
+  });
+
   it("asks for something to be written first", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn<(body: string) => void>();

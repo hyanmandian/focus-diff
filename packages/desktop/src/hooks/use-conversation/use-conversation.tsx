@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { published, type Pending } from "@/hooks/use-pending/use-pending";
 import { bridge } from "@/utils/bridge/bridge";
@@ -112,9 +112,14 @@ export function useConversation({
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [batch, setBatch] = useState<Applied[]>([]);
 
+  const asked = useRef(0);
+  const shown = useRef(0);
   const reload = useCallback(async () => {
+    const turn = ++asked.current;
     try {
       const fresh = await loadConversation(ref);
+      if (turn < shown.current) return;
+      shown.current = turn;
       setConversation(fresh);
       keepConversation(prId, fresh);
     } catch {}

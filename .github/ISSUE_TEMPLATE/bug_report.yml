@@ -76,7 +76,7 @@ body:
     id: extra
     attributes:
       label: Screenshots, logs or anything else
-      description: "Errors from the browser console help too. For the desktop app, Report a Problem opens the folder with its log: drag `focus-diff.log` here if you're fine sharing it (tokens are already hidden in it)."
+      description: "Errors from the browser console help too. For the desktop app, Report a Problem opens the folder with its log: drag `focus-diff.log` here if you're fine sharing it (tokens, links and quoted text are already hidden, but look it over first)."
   - type: checkboxes
     id: searched
     attributes:

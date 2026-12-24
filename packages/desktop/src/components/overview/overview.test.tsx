@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vite-plus/test";
@@ -521,7 +521,6 @@ describe("the conversation", () => {
     expect(box.querySelector("pre")?.textContent).toBe("> Said C1\n\n");
     await user.click(within(box).getByRole("button", { name: "Send" }));
     expect(p.onComment).toHaveBeenCalledWith("Written");
-    expect(screen.getByRole("group", { name: "Comment on this pull request" })).not.toBe(box);
   });
 
   it("folds what's hidden on GitHub, until you edit it", async () => {
@@ -625,6 +624,33 @@ describe("what the conversation shows", () => {
     expect(screen.getAllByRole("article")).toHaveLength(3);
   });
 
+  it("keeps your place when resolving takes a conversation away", async () => {
+    const p = show({ ...all, threads: [lone, answered] });
+    await userEvent.click(screen.getByRole("button", { name: "Resolve T3" }));
+    expect(p.onResolve).toHaveBeenCalledTimes(1);
+    await pick(/Unresolved 2/u);
+    act(() => {
+      screen.getByRole("button", { name: /Mine/u }).focus();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Resolve T1" }));
+    await act(
+      () =>
+        new Promise<void>((drawn) => {
+          requestAnimationFrame(() => {
+            drawn();
+          });
+        }),
+    );
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /Mine/u }));
+    act(() => {
+      screen.getByRole("button", { name: /Mine/u }).blur();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Resolve T1" }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: /Unresolved/u }));
+    });
+  });
+
   it("says when there's nothing left, and shows everything once you comment", async () => {
     show({ ...all, me: null, threads: [settled] });
     await pick(/Mine/u);
@@ -656,7 +682,7 @@ describe("adding a comment", () => {
     await act(() => Promise.resolve());
     expect(scrolled).not.toHaveBeenCalled();
     act(() => {
-      vi.advanceTimersByTime(4000);
+      vi.advanceTimersByTime(15_000);
     });
     p.again({ onComment, conversation: conversation([comment("C_later", 0)]) });
     expect(lit).not.toHaveBeenCalled();

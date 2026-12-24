@@ -31,6 +31,15 @@ describe("fileAt", () => {
     expect(asked).toEqual(["acme/shop s1:a.txt"]);
   });
 
+  it("lets go of the oldest files", async () => {
+    const asked = store(Object.fromEntries(Array.from({ length: 101 }, (_, i) => [`many:${i}`, bytes("x")])));
+    await Promise.all(Array.from({ length: 101 }, (_, i) => fileAt("acme/shop", "many", String(i))));
+    await fileAt("acme/shop", "many", "100");
+    expect(asked).toHaveLength(101);
+    await fileAt("acme/shop", "many", "0");
+    expect(asked).toHaveLength(102);
+  });
+
   it("takes the bytes as an ArrayBuffer too", async () => {
     store({ "s2:a.txt": bytes("hi").buffer });
     expect(await fileAt("acme/shop", "s2", "a.txt")).toEqual(bytes("hi"));

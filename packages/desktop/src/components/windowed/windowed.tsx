@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { Unfolded, UnfoldedContext } from "@/hooks/use-unfolded/use-unfolded";
 import { watchRow } from "@/utils/in-view/in-view";
 
 const FEW = 30;
@@ -28,7 +29,8 @@ function Row({
     if (few) return;
     return watchRow(row, (isNear) => {
       if (!isNear && (row.contains(document.activeElement) || row.querySelector("textarea"))) return;
-      if (!isNear && row.offsetHeight > 0) setHeight(row.offsetHeight);
+      if (!isNear && row.offsetHeight === 0) return;
+      if (!isNear) setHeight(row.offsetHeight);
       setNear(isNear);
     });
   }, [few]);
@@ -41,9 +43,14 @@ function Row({
 }
 
 export function Windowed<T>({ items, children }: { items: Array<Item<T>>; children: (value: T) => ReactNode }) {
-  return items.map(({ key, value, estimate }, index) => (
-    <Row key={key} id={key} estimate={estimate} few={items.length <= FEW} first={index < FIRST}>
-      {() => children(value)}
-    </Row>
-  ));
+  const [unfolded] = useState(() => new Unfolded());
+  return (
+    <UnfoldedContext value={unfolded}>
+      {items.map(({ key, value, estimate }, index) => (
+        <Row key={key} id={key} estimate={estimate} few={items.length <= FEW} first={index < FIRST}>
+          {() => children(value)}
+        </Row>
+      ))}
+    </UnfoldedContext>
+  );
 }

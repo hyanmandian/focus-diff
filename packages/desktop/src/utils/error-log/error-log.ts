@@ -9,6 +9,10 @@ const describe = (value: unknown) =>
       ? String(value)
       : `[${value === null ? "null" : typeof value}]`;
 
+// A library can log the code it was given: of a text, only what comes before it is kept.
+const logged = (value: unknown, index: number) =>
+  typeof value === "string" ? (index === 0 ? value.replace(/[:\n].*/su, "") : "[string]") : describe(value);
+
 const stackOf = (value: unknown) => (value instanceof Error ? (value.stack ?? "") : "");
 
 const send = async (kind: Kind, message: string, stack: string) => {
@@ -24,7 +28,11 @@ export function forwardErrors() {
   const original = console.error.bind(console);
   console.error = (...args: unknown[]) => {
     original(...args);
-    void send("console", args.map((arg) => describe(arg)).join(" "), stackOf(args.find((arg) => arg instanceof Error)));
+    void send(
+      "console",
+      args.map((arg, i) => logged(arg, i)).join(" "),
+      stackOf(args.find((arg) => arg instanceof Error)),
+    );
   };
   window.addEventListener("error", (e) => {
     if (!e.message.startsWith("ResizeObserver loop"))

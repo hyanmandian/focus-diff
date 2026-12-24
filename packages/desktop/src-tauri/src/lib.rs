@@ -674,7 +674,11 @@ fn spare_ready(app: AppHandle, window: tauri::WebviewWindow) {
 static REVIEW_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 fn stays_in_the_app(to: &tauri::Url) -> bool {
-    !matches!(to.scheme(), "http" | "https") || matches!(to.host_str(), Some("tauri.localhost" | "localhost"))
+    match (to.scheme(), to.host_str()) {
+        ("tauri" | "about", _) | ("http" | "https", Some("tauri.localhost")) => true,
+        ("http", Some("localhost")) => cfg!(debug_assertions) && to.port() == Some(1420),
+        _ => false,
+    }
 }
 
 fn review_builder<'a>(app: &'a AppHandle, label: &str, url: String, title: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
@@ -1517,7 +1521,7 @@ mod tests {
     fn only_the_apps_own_pages_open_in_its_windows() {
         let stays = |url: &str| stays_in_the_app(&url.parse().unwrap());
         assert!(stays("tauri://localhost/review.html?id=1") && stays("http://tauri.localhost/review.html") && stays("about:srcdoc"));
-        assert!(!stays("https://example.com/") && !stays("https://localhost.example.com/") && !stays("http://127.0.0.1/"));
+        assert!(!stays("https://example.com/") && !stays("https://localhost.example.com/") && !stays("http://127.0.0.1/") && !stays("https://localhost:8443/") && !stays("file:///etc/hosts"));
     }
 
     #[test]

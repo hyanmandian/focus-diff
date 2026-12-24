@@ -19,6 +19,7 @@ describe("the error log", () => {
     console.error = vi.fn<typeof console.error>();
     forwardErrors();
     console.error("Saving failed", failed("boom", "at here"), { title: "Fix the payroll bug" }, null, 3, true);
+    console.error("processFile: invalid rawLine: const pay = 1", "const pay = 2");
     window.dispatchEvent(new ErrorEvent("error", { message: "bad thing", filename: "panel.js", lineno: 3 }));
     window.dispatchEvent(new ErrorEvent("error", { message: "worse", error: failed("worse", "at that") }));
     window.dispatchEvent(new ErrorEvent("error", { message: "ResizeObserver loop completed" }));
@@ -26,6 +27,7 @@ describe("the error log", () => {
     rejected("plain");
     expect(calls.map((c) => c.fields)).toEqual([
       { kind: "console", message: "Saving failed Error: boom [object] [null] 3 true", stack: "at here" },
+      { kind: "console", message: "processFile [string]", stack: "" },
       { kind: "error", message: "bad thing", stack: "at panel.js:3" },
       { kind: "error", message: "worse", stack: "at that" },
       { kind: "rejection", message: "Error: lost", stack: "at there" },

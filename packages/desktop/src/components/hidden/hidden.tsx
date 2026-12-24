@@ -1,13 +1,22 @@
 import { ChevronRight, EyeOff } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { useUnfolded } from "@/hooks/use-unfolded/use-unfolded";
 import { cn } from "@/utils/cn/cn";
 import type { Hidden as Reason } from "@/utils/comments/comments";
 import { useT } from "@/utils/i18n/i18n";
 
-export function Hidden({ reason, children }: { reason: Reason | null | undefined; children: ReactNode }) {
+export function Hidden({
+  id,
+  reason,
+  children,
+}: {
+  id: string;
+  reason: Reason | null | undefined;
+  children: ReactNode;
+}) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useUnfolded(`hidden:${id}`, false);
   if (!reason) return children;
   return (
     <div className="flex min-w-0 flex-col gap-2">

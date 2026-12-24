@@ -4,6 +4,7 @@ version = "1.5.0"
 description = "Your pull request reviews, from the menu bar."
 authors = ["Hyan Mandian"]
 edition = "2024"
+rust-version = "1.95"
 license = "MIT"
 publish = false
 

@@ -1,7 +1,8 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 import { Windowed } from "@/components/windowed/windowed";
+import { useUnfolded } from "@/hooks/use-unfolded/use-unfolded";
 
 const watched = vi.hoisted(() => new Map<Element, (near: boolean) => void>());
 vi.mock("@/utils/in-view/in-view", () => ({
@@ -53,10 +54,10 @@ it("mounts only what's near in a long one, and keeps the place of the rest", () 
   expect(row(400).style.height).toBe("210px");
 });
 
-it("keeps the last height it knows when the tab is hidden", () => {
+it("keeps what it shows when the tab is hidden", () => {
   render(show(40));
   move(2, false);
-  expect(row(2).style.height).toBe("50px");
+  expect(screen.getByRole("button", { name: "Row 2" })).toBeTruthy();
 });
 
 it("never takes away what you're writing in, or what has the focus", () => {
@@ -74,4 +75,28 @@ it("starts watching once a short list grows long, without remounting it", () => 
   rerender(show(31));
   expect(screen.getByRole("button", { name: "Row 0" })).toBe(first);
   expect(watched.size).toBe(31);
+});
+
+function Fold({ n }: { n: number }) {
+  const [open, setOpen] = useUnfolded(`row:${n}`, false);
+  return (
+    <button
+      aria-expanded={open}
+      onClick={() => {
+        setOpen(!open);
+      }}
+    >
+      Fold {n}
+    </button>
+  );
+}
+
+it("remembers what was unfolded in a row that went away and came back", () => {
+  render(<Windowed items={list(40)}>{(n) => <Fold n={n} />}</Windowed>);
+  fireEvent.click(screen.getByRole("button", { name: "Fold 3" }));
+  height = 80;
+  move(3, false);
+  expect(screen.queryByRole("button", { name: "Fold 3" })).toBeNull();
+  move(3, true);
+  expect(screen.getByRole("button", { name: "Fold 3" }).getAttribute("aria-expanded")).toBe("true");
 });

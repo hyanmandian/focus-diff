@@ -207,7 +207,10 @@ describe("useConversation", () => {
       await Promise.resolve();
     });
     expect(result.current.conversation?.body).toBe("Renames it.");
-    expect(ipc).toContainEqual(["kept_write", { id: `${PR}-conversation`, contents: JSON.stringify(CONVERSATION) }]);
+    expect(ipc).toContainEqual([
+      "kept_write",
+      { id: `${PR}-conversation-in-order`, contents: JSON.stringify(CONVERSATION) },
+    ]);
   });
 
   it("doesn't let the kept copy replace GitHub's when it comes after", async () => {

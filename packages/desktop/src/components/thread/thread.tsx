@@ -53,13 +53,15 @@ export function Composer({
   suggestion,
   base,
   keep,
+  autoFocus,
 }: {
   placeholder: string;
   submitLabel: string;
   keep: string;
   initial?: string | undefined;
   onSubmit: (body: string) => Promise<void> | void;
-  onCancel: () => void;
+  onCancel?: (() => void) | undefined;
+  autoFocus?: boolean | undefined;
   secondary?: { label: string; onClick: (body: string) => Promise<void> | void } | undefined;
   suggestion?: string[] | null | undefined;
   base?: string[] | undefined;
@@ -73,12 +75,14 @@ export function Composer({
   const [added, setAdded] = useState(initial);
   if (initial !== added) {
     setAdded(initial);
-    setBody(body.trim() ? `${body.trimEnd()}\n\n${initial}` : initial);
+    if (initial) setBody(body.trim() ? `${body.trimEnd()}\n\n${initial}` : initial);
   }
-  const cancel = () => {
-    forgetTyping(keep);
-    onCancel();
-  };
+  const cancel = onCancel
+    ? () => {
+        forgetTyping(keep);
+        onCancel();
+      }
+    : undefined;
   const { busy, error, setError, attempt } = useAttempt();
   const run = async (action: (body: string) => Promise<void> | void) => {
     if (!body.trim()) {
@@ -101,6 +105,7 @@ export function Composer({
         onCancel={cancel}
         suggestion={suggestion}
         base={base}
+        autoFocus={autoFocus}
       />
       {error ? (
         <p className="text-callout text-destructive" role="alert">
@@ -108,9 +113,11 @@ export function Composer({
         </p>
       ) : null}
       <div className="flex items-center justify-end gap-2">
-        <Button variant="outline" onClick={cancel} disabled={busy}>
-          {t("common.cancel")}
-        </Button>
+        {cancel ? (
+          <Button variant="outline" onClick={cancel} disabled={busy}>
+            {t("common.cancel")}
+          </Button>
+        ) : null}
         {secondary ? (
           <Button variant="outline" onClick={() => void run(secondary.onClick)} disabled={busy}>
             {secondary.label}

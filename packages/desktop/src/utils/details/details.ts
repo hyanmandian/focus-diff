@@ -68,7 +68,7 @@ const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
       timelineItems(last: 40, itemTypes: [ISSUE_COMMENT, PULL_REQUEST_REVIEW]) { nodes {
         __typename
         ... on IssueComment { id author { ${ACTOR} } bodyHTML createdAt url }
-        ... on PullRequestReview { id author { ${ACTOR} } state bodyHTML createdAt url
+        ... on PullRequestReview { id author { ${ACTOR} } state bodyHTML createdAt submittedAt url
           comments(first: 10) { nodes { id path line bodyHTML author { ${ACTOR} } url } } }
       } }
     }
@@ -86,6 +86,7 @@ type TimelineNode =
       state: string;
       bodyHTML: string;
       createdAt: string;
+      submittedAt: string | null;
       url: string;
       comments: {
         nodes: Array<{
@@ -172,7 +173,8 @@ export async function loadDetails(nameWithOwner: string, number: number): Promis
         url: c.url,
       }));
       if (node.state === "COMMENTED" && !node.bodyHTML.trim() && comments.length === 0) continue;
-      const { id, author, state, bodyHTML: html, createdAt: at, url } = node;
+      const { id, author, state, bodyHTML: html, url } = node;
+      const at = node.submittedAt ?? node.createdAt;
       entries.push({ kind: "review", id, author, state, html, at, url, comments });
     }
   }
@@ -190,7 +192,7 @@ export async function loadDetails(nameWithOwner: string, number: number): Promis
     reviewers,
     checks,
     files: pr.files.nodes,
-    entries: entries.toReversed(),
+    entries,
     mergeMethods,
   };
 }

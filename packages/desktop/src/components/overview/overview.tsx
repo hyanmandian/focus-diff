@@ -1,5 +1,5 @@
-import { ArrowDownToLine, ArrowLeft, Check, Copy, Loader2, MessageSquarePlus, Pencil, Square } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowDownToLine, ArrowLeft, Check, Copy, Loader2, Pencil, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AiAnswer } from "@/components/ai-answer/ai-answer";
 import { AskAi } from "@/components/ask-ai/ask-ai";
@@ -15,6 +15,7 @@ import { StackCard } from "@/components/stack-card/stack-card";
 import { Composer, ThreadView } from "@/components/thread/thread";
 import { TimelineRow } from "@/components/timeline/timeline";
 import { openViewer } from "@/components/viewer/viewer";
+import { Windowed } from "@/components/windowed/windowed";
 import { copyText, useConversationApi } from "@/hooks/use-conversation/use-conversation";
 import type { Pull } from "@/hooks/use-pull/use-pull";
 import type { Stack } from "@/hooks/use-stack/use-stack";
@@ -32,7 +33,7 @@ import { useT } from "@/utils/i18n/i18n";
 import type { Thread } from "@/utils/review/review";
 import { leadsElsewhere, sanitize } from "@/utils/sanitize/sanitize";
 import type { StackPull } from "@/utils/stack/stack";
-import { byTime } from "@/utils/timeline/timeline";
+import { inOrder } from "@/utils/timeline/timeline";
 import { typed } from "@/utils/typing/typing";
 import { quote } from "@/utils/writing/writing";
 
@@ -234,34 +235,23 @@ function AddComment({
   onQuoted: () => void;
 }) {
   const t = useT();
-  const keep = `comment:${pull}`;
-  const [open, setOpen] = useState(() => typed(keep) !== null);
-  return open || quoted !== null ? (
+  const [sent, setSent] = useState(0);
+  useEffect(() => {
+    if (quoted !== null) onQuoted();
+  }, [quoted, onQuoted]);
+  return (
     <Composer
+      key={sent}
       placeholder={t("review.commentOnPull")}
       submitLabel={t("review.comment")}
       initial={quoted ?? ""}
-      keep={keep}
+      keep={`comment:${pull}`}
+      autoFocus={quoted !== null}
       onSubmit={async (body) => {
         await onComment(body);
-        setOpen(false);
-        onQuoted();
-      }}
-      onCancel={() => {
-        setOpen(false);
-        onQuoted();
+        setSent((n) => n + 1);
       }}
     />
-  ) : (
-    <Button
-      variant="outline"
-      className="self-start"
-      onClick={() => {
-        setOpen(true);
-      }}
-    >
-      <MessageSquarePlus /> {t("review.addComment")}
-    </Button>
   );
 }
 
@@ -302,6 +292,23 @@ function Words({
   return html.trim() ? <Html html={html} className={className} /> : null;
 }
 
+type Said = Entry & Partial<ConversationEntry>;
+
+function partsOf(entry: Said, byComment: Map<string, Thread>) {
+  if (entry.kind !== "review") return [];
+  return entry.comments.flatMap((c): Array<{ key: string; comment: typeof c; thread: Thread | null }> => {
+    const thread = byComment.get(c.id);
+    if (!thread) return [{ key: c.id, comment: c, thread: null }];
+    return thread.comments[0]?.id === c.id ? [{ key: c.id, comment: c, thread }] : [];
+  });
+}
+
+const saysNothing = (entry: Said, byComment: Map<string, Thread>) =>
+  entry.kind === "review" &&
+  entry.state === "COMMENTED" &&
+  !entry.html.trim() &&
+  partsOf(entry, byComment).length === 0;
+
 function EntryView({
   entry,
   byComment,
@@ -310,7 +317,7 @@ function EntryView({
   onResolve,
   onQuote,
 }: {
-  entry: Entry & Partial<ConversationEntry>;
+  entry: Said;
   byComment: Map<string, Thread>;
   onQuote: (text: string) => void;
 } & Pick<Props, "onJump" | "onReply" | "onResolve">) {
@@ -319,18 +326,10 @@ function EntryView({
   const [editing, setEditing] = useState(() => typed(`edit:${entry.id}`) !== null);
   const [reactions, toggle] = useReactions(entry.id, entry.reactions ?? []);
   const words = entry.body;
-  const parts =
-    entry.kind === "review"
-      ? entry.comments.flatMap((c): Array<{ key: string; comment: typeof c; thread: Thread | null }> => {
-          const thread = byComment.get(c.id);
-          if (!thread) return [{ key: c.id, comment: c, thread: null }];
-          return thread.comments[0]?.id === c.id ? [{ key: c.id, comment: c, thread }] : [];
-        })
-      : [];
-  if (entry.kind === "review" && !entry.html.trim() && parts.length === 0 && entry.state === "COMMENTED") return null;
+  const parts = partsOf(entry, byComment);
   const said = entry.kind === "comment" || entry.html.trim() || editing;
   return (
-    <article data-entry={entry.id} className="group/said -m-2 flex scroll-mt-16 gap-2.5 rounded-[10px] p-2">
+    <article className="group/said -m-2 flex scroll-mt-16 gap-2.5 rounded-[10px] p-2">
       <Face actor={entry.author} className="mt-0.5 size-6" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-0.5">
@@ -407,7 +406,8 @@ function EntryView({
   );
 }
 
-const PAGE = 30;
+const MANY = 10;
+const ESTIMATE = { entry: 120, event: 20 };
 
 function Branch({ name }: { name: string }) {
   const t = useT();
@@ -546,25 +546,42 @@ export function Overview({
   onPickStack,
 }: Props) {
   const t = useT();
-  const [shown, setShown] = useState(PAGE);
   const [quoted, setQuoted] = useState<string | null>(null);
-  const entries: Array<Entry & Partial<ConversationEntry>> = conversation?.entries ?? details.entries;
-  const byComment = new Map(threads.flatMap((thread) => thread.comments.map((c) => [c.id, thread] as const)));
-  const items = useMemo(() => byTime(entries, pull.events), [entries, pull.events]);
-  const [landed, setLanded] = useState<string | null>(null);
-  const lit = useRef<string | null>(null);
+  const clearQuote = useCallback(() => {
+    setQuoted(null);
+  }, []);
+  const entries: Said[] = conversation?.entries ?? details.entries;
+  const byComment = useMemo(
+    () => new Map(threads.flatMap((thread) => thread.comments.map((c) => [c.id, thread] as const))),
+    [threads],
+  );
+  const items = useMemo(
+    () =>
+      inOrder(
+        entries.filter((entry) => !saysNothing(entry, byComment)),
+        pull.events,
+      ).map((value) => ({
+        key: value.kind === "entry" ? value.entry.id : value.event.id,
+        value,
+        estimate: ESTIMATE[value.kind],
+      })),
+    [entries, byComment, pull.events],
+  );
+  const [landed, setLanded] = useState<{ id: string } | null>(null);
+  const lit = useRef<{ id: string } | null>(null);
   useEffect(() => {
     let giveUp: ReturnType<typeof setTimeout> | undefined;
     if (landed !== null && landed !== lit.current) {
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const behavior = still ? "auto" : "smooth";
-      const entry = items.some((item) => item.kind === "entry" && item.entry.id === landed)
-        ? document.querySelector<HTMLElement>(`[data-entry="${CSS.escape(landed)}"]`)
+      const entry = items.some((item) => item.key === landed.id)
+        ? document.querySelector<HTMLElement>(`[data-row="${CSS.escape(landed.id)}"]`)
         : null;
       if (entry) {
+        const far = Math.abs(entry.getBoundingClientRect().top) > innerHeight * 2;
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const behavior = still || far ? "auto" : "smooth";
         lit.current = landed;
         entry.scrollIntoView({ behavior, block: "center" });
-        entry.animate(
+        (entry.firstElementChild ?? entry).animate(
           [
             { backgroundColor: "color-mix(in srgb, var(--primary) 16%, transparent)" },
             { backgroundColor: "transparent" },
@@ -572,7 +589,6 @@ export function Overview({
           { duration: 1800, delay: still ? 0 : 300, easing: "ease-out" },
         );
       } else {
-        document.querySelector("#conversation")?.scrollIntoView({ behavior, block: "start" });
         giveUp = setTimeout(() => {
           setLanded(null);
         }, 4000);
@@ -592,42 +608,25 @@ export function Overview({
         <Checks pr={details} pull={pull} hasFile={hasFile} onJump={onJump} say={say} />
         <CommitsSection pull={pull} onOpen={onOpenRange} />
         <section aria-labelledby="conversation" className="flex flex-col gap-5">
-          <h2 id="conversation" className="text-headline font-bold">
-            {t("review.conversation")}{" "}
-            <span className="font-normal text-muted-foreground tabular-nums">{entries.length}</span>
-          </h2>
-          {items.length > 0 ? (
-            items
-              .slice(0, shown)
-              .map((item) =>
-                item.kind === "event" ? (
-                  <TimelineRow key={item.event.id} event={item.event} />
-                ) : (
-                  <EntryView
-                    key={item.entry.id}
-                    entry={item.entry}
-                    byComment={byComment}
-                    onJump={onJump}
-                    onReply={onReply}
-                    onResolve={onResolve}
-                    onQuote={setQuoted}
-                  />
-                ),
-              )
-          ) : (
-            <p className="text-body text-muted-foreground">{t("review.noConversation")}</p>
-          )}
-          {items.length > shown ? (
-            <Button
-              variant="ghost"
-              className="self-start text-link"
-              onClick={() => {
-                setShown((n) => n + PAGE * 3);
-              }}
-            >
-              {t("review.showOlder", { count: Math.min(items.length - shown, PAGE * 3) })}
-            </Button>
-          ) : pull.older ? (
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="conversation" className="text-headline font-bold">
+              {t("review.conversation")}{" "}
+              <span className="font-normal text-muted-foreground tabular-nums">{entries.length}</span>
+            </h2>
+            {items.length > MANY ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="text-link"
+                onClick={() => {
+                  setLanded({ id: items.at(-1)!.key });
+                }}
+              >
+                <ArrowDown /> {t("review.jumpToLatest")}
+              </Button>
+            ) : null}
+          </div>
+          {pull.older ? (
             <Button
               variant="ghost"
               className="self-start text-muted-foreground"
@@ -640,17 +639,35 @@ export function Overview({
               {t("manage.olderEvents")}
             </Button>
           ) : null}
+          {items.length > 0 ? (
+            <Windowed items={items}>
+              {(item) =>
+                item.kind === "event" ? (
+                  <TimelineRow event={item.event} />
+                ) : (
+                  <EntryView
+                    entry={item.entry}
+                    byComment={byComment}
+                    onJump={onJump}
+                    onReply={onReply}
+                    onResolve={onResolve}
+                    onQuote={setQuoted}
+                  />
+                )
+              }
+            </Windowed>
+          ) : (
+            <p className="text-body text-muted-foreground">{t("review.noConversation")}</p>
+          )}
           <AddComment
             pull={details.id}
             onComment={async (body) => {
               const id = await onComment(body);
-              setLanded(id ?? "");
+              setLanded(id ? { id } : null);
               return id;
             }}
             quoted={quoted}
-            onQuoted={() => {
-              setQuoted(null);
-            }}
+            onQuoted={clearQuote}
           />
         </section>
       </div>

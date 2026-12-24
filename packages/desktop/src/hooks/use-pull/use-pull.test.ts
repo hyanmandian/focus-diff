@@ -385,17 +385,17 @@ describe("usePull", () => {
     expect(second.result.current.pull.awaiting).toEqual([]);
   });
 
-  it("loads the timeline's newest page, older pages on request, each event once, newest first", async () => {
+  it("loads the timeline's newest page, older pages on request, each event once, oldest first", async () => {
     u.loadTimeline.mockResolvedValueOnce({ nodes: [{ id: "e3" }, { id: "e4" }], older: "cursor1" });
     const { result } = setup();
     await waitFor(() => {
-      expect(result.current.pull.events).toEqual(["e4", "e3"]);
+      expect(result.current.pull.events).toEqual(["e3", "e4"]);
     });
     expect(result.current.pull.older).toBe("cursor1");
     u.loadTimeline.mockResolvedValueOnce({ nodes: [{ id: "e1" }, { id: "e2" }, { id: "e3" }], older: null });
     await act(() => result.current.pull.loadOlder());
     expect(u.loadTimeline).toHaveBeenLastCalledWith(REF, "cursor1");
-    expect(result.current.pull.events).toEqual(["e4", "e3", "e2", "e1"]);
+    expect(result.current.pull.events).toEqual(["e1", "e2", "e3", "e4"]);
     expect(result.current.pull.older).toBeNull();
     await act(() => result.current.pull.loadOlder());
     expect(u.loadTimeline).toHaveBeenCalledTimes(2);
@@ -405,7 +405,7 @@ describe("usePull", () => {
       result.current.setDetails({ ...DETAILS, updatedAt: "later" });
     });
     await waitFor(() => {
-      expect(result.current.pull.events).toEqual(["e5", "e4", "e3", "e2", "e1"]);
+      expect(result.current.pull.events).toEqual(["e1", "e2", "e3", "e4", "e5"]);
     });
   });
 

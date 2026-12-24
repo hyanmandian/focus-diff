@@ -141,7 +141,7 @@ export function useConversation({
       details?.author ?? null,
       ...(details?.reviewers.filter((r) => !r.team).map((r) => r.actor) ?? []),
     ];
-    for (const e of conversation?.entries ?? details?.entries ?? []) all.push(e.author);
+    for (const e of (conversation?.entries ?? details?.entries ?? []).toReversed()) all.push(e.author);
     for (const t of threads) for (const c of t.comments) all.push(c.author);
     return all.flatMap((a): Person[] =>
       a?.login && a.login !== me ? [{ login: a.login, name: a.name, avatarUrl: a.avatarUrl }] : [],

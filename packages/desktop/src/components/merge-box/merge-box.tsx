@@ -39,14 +39,14 @@ const STATUS_ICON = {
   merged: { icon: GitMerge, className: "bg-violet text-white" },
   closed: { icon: GitPullRequestClosed, className: "bg-destructive text-white" },
   draft: { icon: GitPullRequestDraft, className: "bg-muted text-muted-foreground" },
-  queued: { icon: Clock, className: "bg-warning text-white" },
-  auto: { icon: Clock, className: "bg-success text-white" },
+  queued: { icon: Clock, className: "bg-warning text-white dark:text-black/80" },
+  auto: { icon: Clock, className: "bg-success text-white dark:text-black/80" },
   conflicts: { icon: CircleAlert, className: "bg-destructive text-white" },
-  behind: { icon: GitBranch, className: "bg-warning text-white" },
-  blocked: { icon: ShieldAlert, className: "bg-warning text-white" },
-  unstable: { icon: CircleAlert, className: "bg-warning text-white" },
+  behind: { icon: GitBranch, className: "bg-warning text-white dark:text-black/80" },
+  blocked: { icon: ShieldAlert, className: "bg-warning text-white dark:text-black/80" },
+  unstable: { icon: CircleAlert, className: "bg-warning text-white dark:text-black/80" },
   checking: { icon: Loader2, className: "bg-muted text-muted-foreground" },
-  ready: { icon: CircleCheck, className: "bg-success text-white" },
+  ready: { icon: CircleCheck, className: "bg-success text-white dark:text-black/80" },
 } as const;
 
 const REASON_ICON: Record<Reason, { icon: typeof CircleX; className: string }> = {
@@ -123,7 +123,7 @@ export function MergeBox({ details, pull }: Props) {
         <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", s.className)} aria-hidden>
           <s.icon className={cn("size-4", view.status === "checking" && "animate-spin motion-reduce:animate-none")} />
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-h-7 min-w-0 flex-1 flex-col justify-center gap-0.5">
           <h2 id="merge-status" className="text-headline font-bold">
             {t(`manage.status.${view.status}`)}
           </h2>

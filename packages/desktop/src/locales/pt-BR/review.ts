@@ -178,7 +178,7 @@ export const review: Dictionary["review"] = {
   onGoneLine: "Na linha {line}, que este diff não mostra mais",
   onFile: "No arquivo",
   outdated: "desatualizado",
-  hiddenComment: "Comentário de {name} oculto: {reason}",
+  hiddenComment: "Comentário oculto: {reason}",
   "hidden.abuse": "abuso",
   "hidden.duplicate": "duplicado",
   "hidden.low-quality": "baixa qualidade",

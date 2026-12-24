@@ -248,7 +248,7 @@ describe("ThreadView", () => {
   it("folds a comment that's hidden on GitHub", async () => {
     threadView(conversation({ comments: [said(1, { hidden: "spam", html: "<p>Buy now</p>" })] }), null);
     expect(screen.queryByText("Buy now")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: /comment is hidden: spam/u }));
+    await userEvent.click(screen.getByRole("button", { name: "Hidden comment: spam" }));
     expect(screen.getByText("Buy now")).toBeTruthy();
   });
 

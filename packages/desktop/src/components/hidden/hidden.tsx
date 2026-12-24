@@ -3,19 +3,9 @@ import { useState, type ReactNode } from "react";
 
 import { cn } from "@/utils/cn/cn";
 import type { Hidden as Reason } from "@/utils/comments/comments";
-import { firstName } from "@/utils/copy/copy";
-import type { Actor } from "@/utils/engine/engine";
 import { useT } from "@/utils/i18n/i18n";
 
-export function Hidden({
-  reason,
-  author,
-  children,
-}: {
-  reason: Reason | null | undefined;
-  author: Actor;
-  children: ReactNode;
-}) {
+export function Hidden({ reason, children }: { reason: Reason | null | undefined; children: ReactNode }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (!reason) return children;
@@ -30,9 +20,7 @@ export function Hidden({
         className="flex w-full cursor-default items-center gap-2 rounded-sm text-left text-callout text-muted-foreground focus-ring transition-colors duration-(--duration-fast) outline-none hover:text-foreground"
       >
         <EyeOff className="size-3.5 shrink-0" aria-hidden />
-        <span className="min-w-0 truncate">
-          {t("review.hiddenComment", { name: firstName(author, t), reason: t(`review.hidden.${reason}`) })}
-        </span>
+        <span className="min-w-0 truncate">{t("review.hiddenComment", { reason: t(`review.hidden.${reason}`) })}</span>
         <ChevronRight
           className={cn(
             "size-3.5 shrink-0 transition-transform duration-(--duration-fast) motion-reduce:transition-none",

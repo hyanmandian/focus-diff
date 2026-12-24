@@ -50,7 +50,7 @@ function Text({ artifact, repo }: { artifact: Artifact; repo: string }) {
     };
   }, [artifact.body, repo]);
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="relative h-full overflow-y-auto">
       <div className="mx-auto max-w-[75ch] px-8 py-6">
         {error ? (
           <p role="alert" className="text-body text-destructive">

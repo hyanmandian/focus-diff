@@ -305,3 +305,32 @@ test("reads an artifact as a page of its own, without running it", async ({ page
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("the conversation shows only what's unresolved, and unfolds what's hidden", async ({ page }) => {
+  await page.goto("/review.html?id=PR_1807&repo=acme/web&number=1807");
+  const conversation = page.getByRole("region", { name: "Conversation" });
+  await conversation.getByRole("button", { name: "Jump to Latest" }).click();
+  await expect(conversation.getByText("Tried it locally: the code survives removing an item now.")).toBeInViewport();
+  await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
+  await conversation.getByRole("button", { name: "Hidden comment: outdated" }).click();
+  await expect(conversation.getByText("The preview build is broken on Safari.")).toBeVisible();
+  await conversation.getByRole("button", { name: /^Unresolved/u }).click();
+  await expect(conversation.getByText("The preview build is broken on Safari.")).toBeHidden();
+  await expect(conversation.getByRole("button", { name: "Resolve", exact: true }).first()).toBeVisible();
+});
+
+test("a line's menu says who changed it", async ({ page }) => {
+  await openDiff(page);
+  await page
+    .getByRole("tree", { name: "Files" })
+    .getByRole("treeitem", { name: /^cart\.ts/u })
+    .click();
+  const line = fileDiff(page, "src/checkout/cart.ts").locator('[data-line="12"]').first();
+  await settled(line);
+  await line.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Who Changed This Line" }).click();
+  const blame = page.getByRole("region", { name: "Who changed line 12" });
+  await expect(blame.getByText("Check promo codes against the new total")).toBeVisible();
+  await blame.getByRole("button", { name: "Close who changed it" }).click();
+  await expect(blame).toBeHidden();
+});

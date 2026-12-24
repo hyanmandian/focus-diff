@@ -30,6 +30,7 @@ import type { Conversation, ConversationEntry } from "@/utils/conversation/conve
 import { firstName } from "@/utils/copy/copy";
 import type { Details, Entry } from "@/utils/details/details";
 import { errorText } from "@/utils/error/error";
+import { holdCentered } from "@/utils/hold-centered/hold-centered";
 import { useT } from "@/utils/i18n/i18n";
 import type { Thread } from "@/utils/review/review";
 import type { StackPull } from "@/utils/stack/stack";
@@ -349,7 +350,7 @@ function EntryView({
             </span>
           ) : null}
         </div>
-        <Hidden reason={said && !editing ? entry.hidden : null} author={entry.author}>
+        <Hidden reason={said && !editing ? entry.hidden : null}>
           <Words
             html={entry.html}
             body={entry.body}
@@ -381,7 +382,7 @@ function EntryView({
           ) : (
             <div key={key} className="mt-2 rounded-lg border p-2">
               <Where path={c.path} line={c.line} onJump={onJump} />
-              <Hidden reason={c.hidden} author={c.author}>
+              <Hidden reason={c.hidden}>
                 <Prose html={c.html} />
               </Hidden>
             </div>
@@ -559,6 +560,7 @@ export function Overview({
   const lit = useRef<{ id: string } | null>(null);
   useEffect(() => {
     let giveUp: ReturnType<typeof setTimeout> | undefined;
+    let letGo: (() => void) | undefined;
     if (landed !== null && landed !== lit.current) {
       const entry = items.some((item) => item.key === landed.id)
         ? document.querySelector<HTMLElement>(`[data-row="${CSS.escape(landed.id)}"]`)
@@ -569,6 +571,7 @@ export function Overview({
         const behavior = still || far ? "auto" : "smooth";
         lit.current = landed;
         entry.scrollIntoView({ behavior, block: "center" });
+        if (behavior === "auto") letGo = holdCentered(entry);
         (entry.firstElementChild ?? entry).animate(
           [
             { backgroundColor: "color-mix(in srgb, var(--primary) 16%, transparent)" },
@@ -584,6 +587,7 @@ export function Overview({
     }
     return () => {
       clearTimeout(giveUp);
+      letGo?.();
     };
   }, [landed, items]);
   return (

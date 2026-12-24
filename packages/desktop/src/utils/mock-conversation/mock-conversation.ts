@@ -359,7 +359,15 @@ export function conversationMock(cmd: string, args: Args, seedWith: () => Seed):
   if (query.includes("timelineItems(first: 100")) {
     const nodes = s.timeline.map((n) =>
       n.__typename === "PullRequestReview"
-        ? { ...n, comments: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] } }
+        ? {
+            ...n,
+            comments: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: s.threads
+                .filter((t) => t.comments[0]?.author.login === (isRecord(n.author) ? n.author.login : null))
+                .flatMap((t) => t.comments.filter((c) => c.state === "SUBMITTED").slice(0, 1)),
+            },
+          }
         : n,
     );
     return ok({

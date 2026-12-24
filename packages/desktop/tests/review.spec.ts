@@ -334,3 +334,34 @@ test("a line's menu says who changed it", async ({ page }) => {
   await blame.getByRole("button", { name: "Close who changed it" }).click();
   await expect(blame).toBeHidden();
 });
+
+for (const { view, width } of [
+  { view: "Overview", width: 2566 },
+  { view: "Overview", width: 1800 },
+  { view: "Overview", width: 1280 },
+  { view: "Overview", width: 900 },
+  { view: "Diff", width: 2566 },
+  { view: "Diff", width: 900 },
+]) {
+  test(`the title starts right after the view's controls and keeps clear of the actions, on ${view} at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    if (view === "Diff") await openDiff(page);
+    const bar = page.getByRole("banner");
+    await expect(async () => {
+      const [stack, title, submit] = await Promise.all([
+        bar.getByRole("button", { name: "1/2" }).boundingBox(),
+        bar.getByRole("heading", { level: 1 }).boundingBox(),
+        bar.getByRole("button", { name: /^Submit/u }).boundingBox(),
+      ]);
+      if (!stack || !title || !submit) throw new Error("The toolbar isn't on screen");
+      const gap = title.x - (stack.x + stack.width);
+      expect(gap).toBeGreaterThanOrEqual(12);
+      expect(gap).toBeLessThanOrEqual(20);
+      expect(title.width).toBeGreaterThan(0);
+      expect(title.x + title.width).toBeLessThan(submit.x);
+      expect(Math.abs(stack.y - submit.y)).toBeLessThan(2);
+    }).toPass({ timeout: 5000 });
+  });
+}

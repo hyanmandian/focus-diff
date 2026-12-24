@@ -549,12 +549,6 @@ const menu = async (id: string) => {
 };
 const diffs = () => h.diffs!;
 const frames = () => act(() => wait(50));
-function layOut(size: { bar: number; trailing: number }) {
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => size.bar);
-  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
-    return this.querySelector("[role=tablist]") ? 0 : size.trailing;
-  });
-}
 const states = (entries: Array<[string, ViewedState]>) => new Map(entries);
 const kinds = () => within(screen.getByRole("group", { name: "Kind of review" }));
 const someComments = () => {
@@ -794,35 +788,6 @@ describe("Review", () => {
       view.unmount();
       await openReview();
       expect(tab("Diff").getAttribute("aria-selected")).toBe("true");
-    });
-
-    it("gives the title the room above the pull request's tools when they're on a line of their own", async () => {
-      layOut({ bar: 1200, trailing: 1000 });
-      vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
-        if (this.querySelector("[role=tablist]")) return 0;
-        return this.className.includes("order-last") ? 500 : 1000;
-      });
-      vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
-        return this.className.includes("order-last") ? 52 : 0;
-      });
-      await openReview();
-      const title = screen.getByRole("heading", { level: 1 }).parentElement!.parentElement!;
-      expect(title.style.right).toBe("216px");
-    });
-
-    it("centres the title while there's room for it, and gives it what's between the ends when not", async () => {
-      const size = { bar: 1200, trailing: 1000 };
-      layOut(size);
-      const view = await openReview();
-      const title = screen.getByRole("heading", { level: 1 }).parentElement!.parentElement!;
-      expect(title.style.left).toBe("216px");
-      expect(title.style.right).toBe("216px");
-      view.unmount();
-      size.bar = 400;
-      size.trailing = 300;
-      await openReview();
-      const narrow = screen.getByRole("heading", { level: 1 }).parentElement!.parentElement!;
-      expect([narrow.style.left, narrow.style.right]).toEqual(["16px", "116px"]);
     });
 
     it("draws the toolbar's edge once something scrolls under it", async () => {

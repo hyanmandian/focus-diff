@@ -19,16 +19,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ActionButtons, ActionMenuItems } from "@/components/action-buttons/action-buttons";
 import { Badge } from "@/components/badge/badge";
@@ -378,31 +369,6 @@ export function Review({ target }: { target: Target }) {
   const [mergeMenu, setMergeMenu] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const leadingRef = useRef<HTMLDivElement>(null);
-  const trailingRef = useRef<HTMLDivElement>(null);
-  const toolsRef = useRef<HTMLDivElement>(null);
-  const [titleBox, setTitleBox] = useState<{ left: number; right: number } | null>(null);
-  useLayoutEffect(() => {
-    const leading = leadingRef.current!;
-    const trailing = trailingRef.current!;
-    const tools = toolsRef.current!;
-    const bar = leading.parentElement!;
-    const GAP = 16;
-    const place = () => {
-      const width = bar.clientWidth;
-      const left = leading.offsetLeft + leading.offsetWidth + GAP;
-      const next = tools.offsetTop > trailing.offsetTop + trailing.offsetHeight / 2 ? trailing : tools;
-      const right = width - next.offsetLeft + GAP;
-      const side = Math.max(left, right);
-      setTitleBox(width - 2 * side >= 280 ? { left: side, right: side } : { left, right });
-    };
-    place();
-    const observer = new ResizeObserver(place);
-    for (const el of [bar, leading, tools, trailing]) observer.observe(el);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
   const filterField = useRef<HTMLInputElement>(null);
 
   const ref = useMemo(() => ({ owner: repo.split("/")[0]!, repo: repo.split("/")[1]!, number }), [repo, number]);
@@ -1039,7 +1005,7 @@ export function Review({ target }: { target: Target }) {
           scrolled && "shadow-[0_1px_0_var(--separator)]",
         )}
       >
-        <div ref={leadingRef} data-tauri-drag-region className="flex h-(--bar) shrink-0 items-center gap-2">
+        <div data-tauri-drag-region className="flex h-(--bar) shrink-0 items-center gap-2">
           {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- its tabs take the focus, one at a time (the roving tabindex of WAI-ARIA's tabs pattern), not the list */}
           <div
             role="tablist"
@@ -1110,11 +1076,7 @@ export function Review({ target }: { target: Target }) {
 
         <div
           data-tauri-drag-region
-          style={titleBox ?? undefined}
-          className={cn(
-            "absolute top-0 flex h-(--bar) flex-col items-center justify-center gap-px text-center",
-            !titleBox && "invisible",
-          )}
+          className="flex h-(--bar) min-w-0 flex-1 flex-col items-start justify-center gap-px px-3"
         >
           {details ? (
             <>
@@ -1149,7 +1111,6 @@ export function Review({ target }: { target: Target }) {
         </div>
 
         <div
-          ref={toolsRef}
           data-tauri-drag-region
           className="ml-auto flex shrink-0 items-center @max-[2100px]:order-last @max-[2100px]:basis-full @max-[2100px]:justify-end @max-[2100px]:pb-2"
         >
@@ -1167,7 +1128,6 @@ export function Review({ target }: { target: Target }) {
         </div>
 
         <div
-          ref={trailingRef}
           data-tauri-drag-region
           className="flex h-(--bar) shrink-0 items-center justify-end gap-1 @max-[2100px]:ml-auto @max-[520px]:relative @max-[520px]:min-w-0 @max-[520px]:shrink @max-[520px]:justify-start @max-[520px]:overflow-x-auto"
         >

@@ -314,7 +314,7 @@ export function conversationMock(cmd: string, args: Args, seedWith: () => Seed):
   const variables = isRecord(body.variables) ? body.variables : {};
   const v = texts(variables);
 
-  if (query.includes("reviewThreads(first: 100"))
+  if (query.includes("reviewThreads(first: 50, after"))
     return ok({
       repository: {
         pullRequest: {

@@ -678,7 +678,7 @@ async function answer(cmd: string, args: Args, options?: InvokeOptions): Promise
           body: "<h2>Applying a code</h2><p>A code applies to the whole cart.</p><p>Changing the cart keeps the code, and checks it again against the new total.</p>",
         };
       const query = str(json(args, "body"), "query");
-      if (query.includes("reviewThreads(first: 100")) return { status: 200, body: JSON.stringify({ data: threads }) };
+      if (query.includes("reviewThreads(first: 50, after")) return { status: 200, body: JSON.stringify({ data: threads }) };
       if (query.includes("viewerViewedState")) return { status: 200, body: JSON.stringify({ data: viewedOnGitHub }) };
       if (query.includes("above: pullRequests")) {
         const sent = json(args, "body").variables;

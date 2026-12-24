@@ -131,6 +131,7 @@ const toComment = (c: RawComment): ThreadComment => ({
   authorId: c.author?.databaseId ?? null,
 });
 
+// GitHub charges for the most a query could return, not for what it does: 100 threads of 100 comments cost 102 points of the 5,000 an hour, these cost 6.
 export async function loadThreads(d: PullRef): Promise<Thread[]> {
   type Raw = {
     repository: {
@@ -157,16 +158,16 @@ export async function loadThreads(d: PullRef): Promise<Thread[]> {
   const threads: Thread[] = [];
   const longer: Array<Promise<void>> = [];
   let after: string | null = null;
-  for (let page = 0; page < 10; page++) {
+  for (let page = 0; page < 20; page++) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- each page starts after the last one's cursor
     const data: Raw = await graphql<Raw>(
       `query($owner: String!, $name: String!, $number: Int!, $after: String) {
         repository(owner: $owner, name: $name) { pullRequest(number: $number) {
-          reviewThreads(first: 100, after: $after) {
+          reviewThreads(first: 50, after: $after) {
             pageInfo { hasNextPage endCursor }
             nodes { id isResolved isOutdated path line originalLine startLine subjectType diffSide
               hunk: comments(first: 1) { nodes { diffHunk } }
-              comments(first: 100) { pageInfo { hasNextPage endCursor } nodes { ${COMMENT_FIELDS} } } }
+              comments(first: 10) { pageInfo { hasNextPage endCursor } nodes { ${COMMENT_FIELDS} } } }
           }
         } }
       }`,

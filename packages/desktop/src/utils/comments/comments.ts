@@ -24,6 +24,18 @@ export const EMOJI: Record<ReactionContent, string> = {
   EYES: "👀",
 };
 
+const HIDDEN = ["abuse", "duplicate", "low-quality", "off-topic", "outdated", "resolved", "spam"] as const;
+export type Hidden = (typeof HIDDEN)[number] | "hidden";
+
+export const MINIMIZED = "isMinimized minimizedReason";
+export type RawMinimized = { isMinimized?: boolean; minimizedReason?: string | null };
+
+export function toHidden({ isMinimized, minimizedReason }: RawMinimized): Hidden | null {
+  if (!isMinimized) return null;
+  const reason = minimizedReason?.toLowerCase().replaceAll(/[_ ]/gu, "-");
+  return HIDDEN.find((known) => known === reason) ?? "hidden";
+}
+
 export type Reaction = { content: ReactionContent; count: number; mine: boolean; who: string[] };
 
 export const REACTION_FIELDS =
@@ -112,7 +124,7 @@ export const remove = (kind: "review-comment" | "issue-comment", id: string) =>
 
 export const AUTHOR = "__typename login avatarUrl(size: 64) ... on User { name databaseId }";
 
-export const COMMENT_FIELDS = `id databaseId author { ${AUTHOR} } body bodyHTML createdAt url state lastEditedAt viewerCanUpdate viewerCanDelete viewerCanReact replyTo { id } ${REACTION_FIELDS}`;
+export const COMMENT_FIELDS = `id databaseId author { ${AUTHOR} } body bodyHTML createdAt url state lastEditedAt viewerCanUpdate viewerCanDelete viewerCanReact replyTo { id } ${MINIMIZED} ${REACTION_FIELDS}`;
 
 export type RawComment = {
   id: string;
@@ -129,7 +141,7 @@ export type RawComment = {
   viewerCanReact: boolean;
   replyTo: { id: string } | null;
   reactionGroups: RawGroup[];
-};
+} & RawMinimized;
 
 export async function moreComments(thread: string, after: string): Promise<RawComment[]> {
   type Raw = {

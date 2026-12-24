@@ -524,6 +524,16 @@ describe("the conversation", () => {
     expect(screen.getByRole("group", { name: "Comment on this pull request" })).not.toBe(box);
   });
 
+  it("folds what's hidden on GitHub, until you edit it", async () => {
+    show({ conversation: conversation([{ ...comment("C1", 5, { canEdit: true }), hidden: "outdated" }]) }, api());
+    const user = userEvent.setup();
+    expect(screen.queryByText("Said C1")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /comment is hidden: outdated/u }));
+    expect(screen.getByText("Said C1")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.queryByRole("button", { name: /comment is hidden/u })).toBeNull();
+  });
+
   it("keeps what's being written when a quote comes in", async () => {
     const mine = comment("C1", 5, { canEdit: true, canReact: true });
     show({ conversation: conversation([mine]) }, api());

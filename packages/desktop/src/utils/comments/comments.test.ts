@@ -8,6 +8,7 @@ import {
   react,
   remove,
   toggled,
+  toHidden,
   toReactions,
   type RawComment,
   type Reaction,
@@ -183,5 +184,15 @@ describe("moreComments", () => {
     const sent = graphqlReplies(...Array.from({ length: 60 }, (_, i) => page([`c${i}`], `cursor${i}`)));
     expect(await moreComments("T1", "c1")).toHaveLength(50);
     expect(sent).toHaveLength(50);
+  });
+});
+
+describe("toHidden", () => {
+  it("knows GitHub's reasons, however they're written, and that it's hidden without one", () => {
+    expect(toHidden({ isMinimized: false, minimizedReason: "spam" })).toBeNull();
+    expect(toHidden({ isMinimized: true, minimizedReason: "off-topic" })).toBe("off-topic");
+    expect(toHidden({ isMinimized: true, minimizedReason: "LOW_QUALITY" })).toBe("low-quality");
+    expect(toHidden({ isMinimized: true, minimizedReason: "something new" })).toBe("hidden");
+    expect(toHidden({ isMinimized: true, minimizedReason: null })).toBe("hidden");
   });
 });

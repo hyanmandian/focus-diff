@@ -244,7 +244,15 @@ describe("loadDetails", () => {
     );
     const { entries } = await loadDetails("acme/shop", 7);
     expect(entries.map((e) => e.id)).toEqual(["c1", "r1", "said", "thread"]);
-    expect(entries[0]).toEqual({ kind: "comment", id: "c1", author: ana, html: "<p>Hi</p>", at: at(1), url: "c1-url" });
+    expect(entries[0]).toEqual({
+      kind: "comment",
+      id: "c1",
+      author: ana,
+      html: "<p>Hi</p>",
+      at: at(1),
+      url: "c1-url",
+      hidden: null,
+    });
     expect(entries[1]).toEqual({
       kind: "review",
       id: "r1",
@@ -253,7 +261,10 @@ describe("loadDetails", () => {
       html: "",
       at: at(2),
       url: "r1-url",
-      comments: [{ id: "rc1", path: "a.ts", line: 3, html: "<p>Here</p>", author: bruno, url: "rc1-url" }],
+      hidden: null,
+      comments: [
+        { id: "rc1", path: "a.ts", line: 3, html: "<p>Here</p>", author: bruno, url: "rc1-url", hidden: null },
+      ],
     });
     expect(entries[3]).toMatchObject({ at: at(5), comments: [{ id: "rc2", line: null }] });
   });

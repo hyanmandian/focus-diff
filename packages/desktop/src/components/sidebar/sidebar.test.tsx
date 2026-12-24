@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { LabelChip, Sidebar } from "@/components/sidebar/sidebar";
+import { Sidebar } from "@/components/sidebar/sidebar";
 import type { Pull } from "@/hooks/use-pull/use-pull";
 import type { Details } from "@/utils/details/details";
 import { mockCommands } from "@/utils/fake-platform/fake-platform";
@@ -83,14 +83,6 @@ const items = (name: string) =>
     .map((li) => li.textContent);
 const open = (name: string) => userEvent.click(screen.getByRole("button", { name }));
 const option = (name: string | RegExp) => screen.findByRole("option", { name });
-
-describe("LabelChip", () => {
-  it("shows the label with its colour", () => {
-    const { container } = render(<LabelChip label={{ name: "bug", color: "d73a4a" }} className="x" />);
-    expect(screen.getByText("bug")).toBeTruthy();
-    expect(container.querySelector<HTMLElement>("[aria-hidden]")?.style.backgroundColor).toBeTruthy();
-  });
-});
 
 describe("Reviewers", () => {
   it("lists who's asked and how they answered", () => {

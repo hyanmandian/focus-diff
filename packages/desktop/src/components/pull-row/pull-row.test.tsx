@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -380,6 +380,11 @@ describe("PullRow", () => {
   });
 });
 
+it("keeps the labels' place until it's near", () => {
+  setup({ item: item({}, { labels: { nodes: [{ name: "bug", color: "d73a4a" }] } }), first: false });
+  expect(screen.getByTitle("bug").textContent).toBe("Labels: ");
+});
+
 it("is only a button with its title until it's near the screen, and complete from then on", () => {
   setup({ item: item({}, { comments: 3 }), first: false });
   const button = screen.getByRole("button", { name: "Keep the promo code when the cart changes" });
@@ -396,4 +401,21 @@ it("is only a button with its title until it's near the screen, and complete fro
   expect(screen.getAllByRole("button")).toHaveLength(2);
   expect(button.isConnected).toBe(true);
   expect(button.textContent).toContain("ana");
+});
+
+it("shows the first labels with their colours, and how many more there are", () => {
+  const label = (name: string, color: string) => ({ name, color });
+  setup({
+    item: item(
+      {},
+      {
+        labels: {
+          nodes: [label("bug", "d73a4a"), label("checkout", ""), label("p1", "1d76db"), label("web", "000000")],
+        },
+      },
+    ),
+  });
+  const labels = screen.getByTitle("bug, checkout, p1, and web");
+  expect(labels.textContent).toBe("Labels: bugcheckoutp1+1");
+  expect(within(labels).getByText("bug").parentElement?.style.getPropertyValue("--chip")).toBe("#d73a4a");
 });

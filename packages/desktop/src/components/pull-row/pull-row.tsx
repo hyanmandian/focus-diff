@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu/dropdown-menu";
+import { LabelChip } from "@/components/label-chip/label-chip";
 import { copyText } from "@/hooks/use-conversation/use-conversation";
 import { useNear } from "@/hooks/use-near/use-near";
 import { avatar } from "@/utils/avatar/avatar";
@@ -15,7 +16,7 @@ import { bridge } from "@/utils/bridge/bridge";
 import { cn } from "@/utils/cn/cn";
 import type { Queue } from "@/utils/config/config";
 import { EVENT_TONES, firstName, STATUS_TONES } from "@/utils/copy/copy";
-import type { Actor, Item } from "@/utils/engine/engine";
+import type { Actor, Item, PullRequest } from "@/utils/engine/engine";
 import { pullMinutes, useLearned } from "@/utils/estimate/estimate";
 import { useT } from "@/utils/i18n/i18n";
 import { prefetch } from "@/utils/prefetch/prefetch";
@@ -86,6 +87,27 @@ const ORDER = [
 const rank = (kind: string) => ORDER.findIndex((k) => k === kind);
 
 const age = (since: number) => Date.now() - since;
+
+const LABELS = 3;
+
+function Labels({ labels, near }: { labels: PullRequest["labels"]["nodes"]; near: boolean }) {
+  const t = useT();
+  const shown = near ? labels.slice(0, LABELS) : [];
+  const more = labels.length - LABELS;
+  return (
+    <span className="flex h-[18px] min-w-0 gap-1 overflow-hidden" title={t.list(labels.map((l) => l.name))}>
+      <span className="sr-only">{t("manage.labels")}: </span>
+      {shown.map((label) => (
+        <LabelChip key={label.name} label={label} className="h-[18px] px-1.5" />
+      ))}
+      {more > 0 ? (
+        <span className="shrink-0 px-0.5 text-subheadline leading-[18px] text-muted-foreground tabular-nums">
+          +{more}
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 type Props = {
   item: Item;
@@ -312,6 +334,7 @@ export const PullRow = memo(function PullRow({
               </>
             ) : null}
           </span>
+          {pr.labels.nodes.length > 0 ? <Labels labels={pr.labels.nodes} near={near} /> : null}
         </span>
         <span className="flex min-w-10 shrink-0 flex-col items-end gap-1 text-callout leading-[18px] whitespace-nowrap text-muted-foreground tabular-nums">
           {near ? (

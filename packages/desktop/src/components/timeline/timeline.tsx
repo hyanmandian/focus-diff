@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { LabelChip } from "@/components/sidebar/sidebar";
+import { LabelChip } from "@/components/label-chip/label-chip";
 import { bridge } from "@/utils/bridge/bridge";
 import { cn } from "@/utils/cn/cn";
 import { useT, type T } from "@/utils/i18n/i18n";

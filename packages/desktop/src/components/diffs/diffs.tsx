@@ -12,6 +12,7 @@ import { CodeView, type CodeViewHandle } from "@pierre/diffs/react";
 import { BookOpen, Code, MessageSquarePlus, MoreHorizontal } from "lucide-react";
 import { useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 
+import { BlameView } from "@/components/blame/blame";
 import { Button } from "@/components/button/button";
 import { Checkbox } from "@/components/checkbox/checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/context-menu/context-menu";
@@ -37,7 +38,7 @@ import { rangesIn, type FindMatch } from "@/utils/find/find";
 import { i18n, useT, type T } from "@/utils/i18n/i18n";
 import { typing } from "@/utils/keys/keys";
 import { parsePatch } from "@/utils/patches/patches";
-import { diffLink, permalink } from "@/utils/permalink/permalink";
+import { blameLink, diffLink, permalink } from "@/utils/permalink/permalink";
 import { findingSide, placeThread, shows, type Placement } from "@/utils/placement/placement";
 import { lineRange } from "@/utils/range/range";
 import type { Draft, ReviewFile, Thread } from "@/utils/review/review";
@@ -47,6 +48,7 @@ type Annotation =
   | { kind: "draft"; draft: Draft }
   | { kind: "finding"; finding: Finding; side: Side }
   | { kind: "new"; path: string; range: SelectedLineRange; file?: boolean | undefined }
+  | { kind: "blame"; source: Source; path: string; side: Side; line: number }
   | { kind: "rendered"; file: ReviewFile };
 
 type Side = Thread["side"];
@@ -252,6 +254,8 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
   const [loaded, setLoaded] = useState<Map<string, Loaded>>(() => new Map());
   const [cache] = useState(() => new Cache());
   const hovered = useRef<{ path: string; side: Side; line: number } | null>(null);
+  const [blamed, setBlamed] = useState<{ source: Source; path: string; side: Side; line: number } | null>(null);
+  const blame = blamed?.source === source ? blamed : null;
   const [menuAt, setMenuAt] = useState<{
     path: string;
     side: Side;
@@ -356,6 +360,7 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
           fileDrafts.map((d) => [d.key, d.body]),
           fileFindings.map((x) => [x.line, x.body]),
           composing?.path === f.path ? [composing.range, composing.file] : null,
+          blame?.path === f.path ? [blame.side, blame.line] : null,
         ]),
       );
       const before = cache.built(f.path);
@@ -388,6 +393,9 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
           lineNumber: finding.line,
           metadata: { kind: "finding" as const, finding, side: findingSide(diff, finding.line) },
         })),
+        ...(blame?.path === f.path
+          ? [{ side: blame.side, lineNumber: blame.line, metadata: { kind: "blame" as const, ...blame } }]
+          : []),
         ...(composing?.path === f.path
           ? [
               composing.file
@@ -423,6 +431,7 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
     draftsByPath,
     findingsByPath,
     composing,
+    blame,
     isViewed,
     opened,
     t,
@@ -683,6 +692,12 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
                       >
                         {t("diff.openFile")}
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={!link || file.status === "removed"}
+                        onClick={() => void (link && bridge.openUrl(blameLink(link, link.head, file.path)))}
+                      >
+                        {t("diff.openBlame")}
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <label className="flex items-center gap-1.5 px-1.5 py-1 text-body">
@@ -702,6 +717,19 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
             renderAnnotation={(...[annotation]) => {
               const a = annotation.metadata;
               if (a.kind === "rendered") return source ? <Rendered file={a.file} source={source} /> : null;
+              if (a.kind === "blame")
+                return (
+                  <BlameView
+                    key={`${a.side}:${a.line}`}
+                    source={a.source}
+                    path={a.side === "deletions" ? (filesByPath.get(a.path)?.previousPath ?? a.path) : a.path}
+                    line={a.line}
+                    before={a.side === "deletions"}
+                    onClose={() => {
+                      setBlamed(null);
+                    }}
+                  />
+                );
               if (a.kind === "thread")
                 return (
                   <ThreadView
@@ -799,6 +827,14 @@ export function Diffs({ ref, ...props }: Props & { ref?: Ref<DiffsHandle> }) {
                 }}
               >
                 {t("diff.commentHere")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!source}
+                onClick={() => {
+                  setBlamed(source && { source, path: menuAt.path, side: menuAt.side, line: menuAt.end });
+                }}
+              >
+                {t("diff.blame")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

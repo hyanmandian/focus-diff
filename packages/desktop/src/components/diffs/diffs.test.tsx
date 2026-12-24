@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createRef, useImperativeHandle, useLayoutEffect, type ComponentProps, type ReactNode, type Ref } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
+import type { BlameView } from "@/components/blame/blame";
 import { Diffs, type DiffsHandle } from "@/components/diffs/diffs";
 import type { NewComment, ThreadView } from "@/components/thread/thread";
 import type { Finding } from "@/utils/ai/ai";
@@ -164,6 +165,20 @@ vi.mock("@/components/thread/thread", () => ({
           Ask about it
         </button>
       ) : null}
+    </div>
+  ),
+}));
+
+vi.mock("@/components/blame/blame", () => ({
+  BlameView: ({ path, line, before, onClose }: ComponentProps<typeof BlameView>) => (
+    <div>
+      <p>
+        Blame of {path}:{line}
+        {before ? " before" : ""}
+      </p>
+      <button type="button" onClick={onClose}>
+        Close blame
+      </button>
     </div>
   ),
 }));
@@ -703,6 +718,10 @@ describe("Diffs", () => {
       await waitFor(() => {
         expect(clipboard.at(-1)).toMatch(/^https:\/\/github\.com\/acme\/app\/pull\/12\/files#diff-[0-9a-f]{64}$/u);
       });
+      await menu(MOVED.path, "Open Blame on GitHub");
+      await waitFor(() => {
+        expect(JSON.stringify(sent)).toContain("https://github.com/acme/app/blame/head1/src/new-name.ts");
+      });
       await menu(MOVED.path, "Open File on GitHub");
       expect(sent).toContainEqual(["open_url", { url: "https://github.com/acme/app/blob/head1/src/new-name.ts" }]);
       await user.click(screen.getByRole("button", { name: `Actions for ${OLD.path}` }));
@@ -747,7 +766,7 @@ describe("Diffs", () => {
       const user = setup();
       draw({ link: null, source: null });
       await user.click(screen.getByRole("button", { name: `Actions for ${CART.path}` }));
-      for (const entry of ["Copy Permalink", "Copy Link to Diff", "Open File on GitHub"])
+      for (const entry of ["Copy Permalink", "Copy Link to Diff", "Open File on GitHub", "Open Blame on GitHub"])
         expect(screen.getByRole("menuitem", { name: entry }).getAttribute("aria-disabled")).toBe("true");
     });
   });
@@ -799,6 +818,36 @@ describe("Diffs", () => {
       await user.click(await screen.findByRole("menuitem", { name: "Copy Path" }));
       expect(p.onSay).toHaveBeenLastCalledWith("Path copied");
       expect(clipboard.at(-1)).toBe("src/old.ts");
+    });
+
+    it("says who changed the line, by its name before the pull request for a removed one", async () => {
+      const user = setup();
+      const { redraw } = draw({ files: [CART, MOVED, OLD] });
+      const ask = async (path: string, line: number, side?: "additions" | "deletions") => {
+        over(path, line, side);
+        rightClick();
+        await user.click(await screen.findByRole("menuitem", { name: "Who Changed This Line" }));
+      };
+      await ask(CART.path, 3);
+      expect(screen.getByText("Blame of src/cart.ts:3")).toBeTruthy();
+      await ask(MOVED.path, 1, "deletions");
+      expect(screen.queryByText("Blame of src/cart.ts:3")).toBeNull();
+      expect(screen.getByText("Blame of src/old-name.ts:1 before")).toBeTruthy();
+      await ask(OLD.path, 1, "deletions");
+      expect(screen.getByText("Blame of src/old.ts:1 before")).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Close blame" }));
+      expect(screen.queryByText(/^Blame of/u)).toBeNull();
+      await ask(CART.path, 3);
+      redraw({ files: [CART], source: { ...SOURCE } });
+      expect(screen.queryByText(/^Blame of/u)).toBeNull();
+    });
+
+    it("can't say who changed a line before the pull request's head is known", async () => {
+      draw({ source: null });
+      over(CART.path, 3);
+      rightClick();
+      const who = await screen.findByRole("menuitem", { name: "Who Changed This Line" });
+      expect(who.getAttribute("aria-disabled")).toBe("true");
     });
 
     it("offers no comment on an older range's lines", async () => {

@@ -20,16 +20,19 @@
   "packageManager": "npm@11.19.0",
   "overrides": {
     "@focus-diff/desktop": {
-      "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000"
     },
     "minimatch": "$minimatch",
-    "multimatch": "$multimatch"
+    "multimatch": "$multimatch",
+    "@focus-diff/extension": {
+      "vite": "npm:vite@8.4.4"
+    }
   },
   "allowScripts": {
     "fsevents@2.3.3": true
   },
   "devDependencies": {
-    "minimatch": "^11.0.12",
-    "multimatch": "^7.0.0"
+    "minimatch": "^11.0.13",
+    "multimatch": "^8.0.0"
   }
 }

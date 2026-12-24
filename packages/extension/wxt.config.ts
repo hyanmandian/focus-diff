@@ -24,7 +24,7 @@ export default defineConfig({
     },
     ...(browser === "firefox"
       ? {
-          author: "Hyan Mandian",
+          developer: { name: "Hyan Mandian" },
           browser_specific_settings: {
             gecko: {
               id: "focus-diff@hyan.com.br",
@@ -34,7 +34,7 @@ export default defineConfig({
             gecko_android: { strict_min_version: "142.0" },
           },
         }
-      : { author: { email: "focus-diff@hyan.com.br" } }),
+      : {}),
   }),
   zip: {
     artifactTemplate: "{{name}}-{{version}}-{{browser}}.zip",

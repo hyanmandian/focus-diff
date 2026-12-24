@@ -1204,7 +1204,7 @@ fn create_panel(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
 fn create_tray(app: &AppHandle) -> tauri::Result<TrayIcon> {
     tray::prepare();
     let builder = TrayIconBuilder::with_id("main")
-        .icon(tray::frame(0.0, false))
+        .icon_templated(tray::frame(0.0, false))
         .tooltip("Focus Diff")
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|icon, event| {
@@ -1212,8 +1212,6 @@ fn create_tray(app: &AppHandle) -> tauri::Result<TrayIcon> {
                 let _ = toggle_panel(icon.app_handle(), &rect);
             }
         });
-    #[cfg(target_os = "macos")]
-    let builder = builder.icon_as_template(true);
     #[cfg(not(target_os = "macos"))]
     let builder = builder.menu(&tray_menu(app)?).on_menu_event(|app, event| match event.id().as_ref() {
         "open" => {

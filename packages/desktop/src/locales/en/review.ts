@@ -317,4 +317,8 @@ export const review = {
   "stackStanding.REVIEW_REQUIRED": "To review",
   nextInStack: "Next in the stack",
   nextInStackLabel: "Next in the stack: #{number} {title}",
+  artifacts: "Artifacts",
+  artifactOutdated: "Older commit",
+  artifactPrevious: "Previous artifact",
+  artifactNext: "Next artifact",
 } as const;

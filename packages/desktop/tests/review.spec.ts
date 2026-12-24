@@ -287,3 +287,14 @@ test("goes through a stack in order, from Next and from the stack's menu", async
   await page.getByRole("button", { name: "Next in the stack: #1812 Show why a promo code stopped applying" }).click();
   await expect.poll(async () => (await callsOf(page, "switch_review")).map((c) => c.args.number)).toEqual([1812]);
 });
+
+test("reads an artifact as a page of its own, without running it", async ({ page }) => {
+  await page.goto(URL);
+  await page.getByRole("button", { name: /^Visual diff/u }).click();
+  const reader = page.getByRole("dialog", { name: "Visual diff" });
+  await expect(reader.frameLocator("iframe").getByRole("heading", { name: "Cart, before and after" })).toBeVisible();
+  await reader.getByRole("button", { name: "Previous artifact" }).click();
+  await expect(page.getByRole("dialog", { name: "Release notes" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

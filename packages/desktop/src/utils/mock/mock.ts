@@ -629,6 +629,27 @@ window.addEventListener("keydown", (e) => {
 });
 let webLogin: string | null = null;
 
+const ARTIFACTS = [
+  {
+    number: 1,
+    type: "generic",
+    name: "Release notes",
+    body: "## What changes for shoppers\n\n- The promo code stays when the cart changes\n- A code that stops applying says why\n\n| Case | Before | Now |\n| --- | --- | --- |\n| Item removed | Code lost | Code kept |",
+    commit_oid: "0ld",
+    creator: { login: "bruno_mouse", id: 1 },
+    updated_at: iso(90),
+  },
+  {
+    number: 2,
+    type: "embedded_html",
+    name: "Visual diff",
+    body: `<!doctype html><title>Visual diff</title><style>body{font:16px system-ui;margin:0;padding:32px;background:#f4f1ea;color:#222}h1{margin:0 0 16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:24px}.shot{height:220px;border-radius:12px;background:#fff;border:1px solid #ddd;padding:20px}b{color:#177245}</style><h1>Cart, before and after</h1><div class="row"><div class="shot">Total: $40.00</div><div class="shot">Total: $32.00<br><b>SPRING20 applied</b></div></div><p><a href="https://example.com/report">Full report</a></p>`,
+    commit_oid: null,
+    creator: { login: "deploy_bot", id: 2 },
+    updated_at: iso(12),
+  },
+];
+
 const AI_STATUSES = [
   {
     provider: "claude",
@@ -677,6 +698,7 @@ async function answer(cmd: string, args: Args, options?: InvokeOptions): Promise
       };
     case "github": {
       const path = str(args, "path");
+      if (path.includes("/artifacts?")) return { status: 200, body: JSON.stringify(ARTIFACTS) };
       if (path.includes("/files?")) return { status: 200, body: JSON.stringify(reviewFiles) };
       if (path.endsWith("/pulls/1807"))
         return { status: 200, body: JSON.stringify({ base: { sha: "tip" }, head: { sha: "abc123" } }) };

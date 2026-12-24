@@ -2,7 +2,7 @@ Focus Diff includes the following third-party software, under the licenses that 
 
 ================================================================================
 
-@babel/runtime 8.1.5 (MIT), source: https://www.npmjs.com/package/@babel/runtime/v/8.1.5
+@babel/runtime 8.1.8 (MIT), source: https://www.npmjs.com/package/@babel/runtime/v/8.1.8
 
 MIT License
 
@@ -56,6 +56,34 @@ SOFTWARE.
 
 ================================================================================
 
+@emnapi/core 2.0.0-beta.3 (MIT), source: https://www.npmjs.com/package/@emnapi/core/v/2.0.0-beta.3
+@emnapi/runtime 2.0.0-beta.3 (MIT), source: https://www.npmjs.com/package/@emnapi/runtime/v/2.0.0-beta.3
+@emnapi/wasi-threads 2.2.0 (MIT), source: https://www.npmjs.com/package/@emnapi/wasi-threads/v/2.2.0
+
+MIT License
+
+Copyright (c) 2021-present Toyobayashi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+
 @floating-ui/core 1.8.0 (MIT), source: https://www.npmjs.com/package/@floating-ui/core/v/1.8.0
 @floating-ui/dom 1.8.0 (MIT), source: https://www.npmjs.com/package/@floating-ui/dom/v/1.8.0
 @floating-ui/react-dom 2.1.9 (MIT), source: https://www.npmjs.com/package/@floating-ui/react-dom/v/2.1.9
@@ -81,6 +109,22 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+================================================================================
+
+@napi-rs/wasm-runtime 1.2.7 (MIT), source: https://www.npmjs.com/package/@napi-rs/wasm-runtime/v/1.2.7
+block2 0.6.2 (MIT), source: https://crates.io/crates/block2/0.6.2
+dlopen2 0.8.2 (MIT), source: https://crates.io/crates/dlopen2/0.8.2
+dlopen2_derive 0.4.3 (MIT), source: https://crates.io/crates/dlopen2_derive/0.4.3
+lru_map 0.4.1 (MIT), source: https://www.npmjs.com/package/lru_map/v/0.4.1
+objc2 0.6.5 (MIT), source: https://crates.io/crates/objc2/0.6.5
+objc2-encode 4.1.0 (MIT), source: https://crates.io/crates/objc2-encode/4.1.0
+objc2-foundation 0.3.2 (MIT), source: https://crates.io/crates/objc2-foundation/0.3.2
+webview2-com 0.39.1 (MIT), source: https://crates.io/crates/webview2-com/0.39.1
+webview2-com-macros 0.8.1 (MIT), source: https://crates.io/crates/webview2-com-macros/0.8.1
+webview2-com-sys 0.39.1 (MIT), source: https://crates.io/crates/webview2-com-sys/0.39.1
+
+This package ships no license file. Its license is MIT: https://spdx.org/licenses/MIT.html
 
 ================================================================================
 
@@ -1097,9 +1141,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-@shikijs/themes 4.5.0 (MIT), source: https://www.npmjs.com/package/@shikijs/themes/v/4.5.0
-@shikijs/types 4.5.0 (MIT), source: https://www.npmjs.com/package/@shikijs/types/v/4.5.0
-shiki 4.5.0 (MIT), source: https://www.npmjs.com/package/shiki/v/4.5.0
+@shikijs/themes 4.6.1 (MIT), source: https://www.npmjs.com/package/@shikijs/themes/v/4.6.1
+@shikijs/types 4.6.1 (MIT), source: https://www.npmjs.com/package/@shikijs/types/v/4.6.1
+shiki 4.6.1 (MIT), source: https://www.npmjs.com/package/shiki/v/4.6.1
 
 MIT License
 
@@ -1317,6 +1361,32 @@ Apache License
 MIT License
 
 Copyright (c) 2017 - Present Tauri Apps Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+
+@tybys/wasm-util 0.10.5 (MIT), source: https://www.npmjs.com/package/@tybys/wasm-util/v/0.10.5
+
+MIT License
+
+Copyright (c) 2022-present Toyobayashi
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1634,7 +1704,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-aes 0.9.3 (MIT OR Apache-2.0), source: https://crates.io/crates/aes/0.9.3
+aes 0.9.4 (MIT OR Apache-2.0), source: https://crates.io/crates/aes/0.9.4
 
 Apache License
                         Version 2.0, January 2004
@@ -1870,9 +1940,9 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 
 aho-corasick 1.1.5 (Unlicense OR MIT), source: https://crates.io/crates/aho-corasick/1.1.5
-byteorder 1.5.0 (Unlicense OR MIT), source: https://crates.io/crates/byteorder/1.5.0
-memchr 2.8.3 (Unlicense OR MIT), source: https://crates.io/crates/memchr/2.8.3
-walkdir 2.5.0 (Unlicense/MIT), source: https://crates.io/crates/walkdir/2.5.0
+byteorder 1.5.1 (Unlicense OR MIT), source: https://crates.io/crates/byteorder/1.5.1
+memchr 2.8.4 (Unlicense OR MIT), source: https://crates.io/crates/memchr/2.8.4
+walkdir 2.5.1 (Unlicense/MIT), source: https://crates.io/crates/walkdir/2.5.1
 
 This project is dual-licensed under the Unlicense and MIT licenses.
 
@@ -1932,7 +2002,7 @@ For more information, please refer to <http://unlicense.org/>
 ================================================================================
 
 alloc-no-stdlib 3.0.0 (BSD-3-Clause), source: https://crates.io/crates/alloc-no-stdlib/3.0.0
-brotli-decompressor 6.2.0 (BSD-3-Clause/MIT), source: https://crates.io/crates/brotli-decompressor/6.2.0
+brotli-decompressor 6.4.2 (BSD-3-Clause/MIT), source: https://crates.io/crates/brotli-decompressor/6.4.2
 
 Copyright (c) 2016 Dropbox, Inc.
 All rights reserved.
@@ -1955,7 +2025,7 @@ This package ships no license file. Its license is BSD-3-Clause: https://spdx.or
 
 ================================================================================
 
-android_system_properties 0.1.6 (MIT OR Apache-2.0), source: https://crates.io/crates/android_system_properties/0.1.6
+android_system_properties 0.1.7 (MIT OR Apache-2.0), source: https://crates.io/crates/android_system_properties/0.1.7
 
 Copyright 2016 Nicolas Silva
 
@@ -1996,15 +2066,15 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-anyhow 1.0.104 (MIT OR Apache-2.0), source: https://crates.io/crates/anyhow/1.0.104
+anyhow 1.0.105 (MIT OR Apache-2.0), source: https://crates.io/crates/anyhow/1.0.105
 async-trait 0.1.92 (MIT OR Apache-2.0), source: https://crates.io/crates/async-trait/0.1.92
 dtoa 1.0.11 (MIT OR Apache-2.0), source: https://crates.io/crates/dtoa/1.0.11
 dyn-clone 1.0.20 (MIT OR Apache-2.0), source: https://crates.io/crates/dyn-clone/1.0.20
-erased-serde 0.4.11 (MIT OR Apache-2.0), source: https://crates.io/crates/erased-serde/0.4.11
-itoa 1.0.18 (MIT OR Apache-2.0), source: https://crates.io/crates/itoa/1.0.18
+erased-serde 0.4.12 (MIT OR Apache-2.0), source: https://crates.io/crates/erased-serde/0.4.12
+itoa 1.0.19 (MIT OR Apache-2.0), source: https://crates.io/crates/itoa/1.0.19
 proc-macro2 1.0.107 (MIT OR Apache-2.0), source: https://crates.io/crates/proc-macro2/1.0.107
 quote 1.0.47 (MIT OR Apache-2.0), source: https://crates.io/crates/quote/1.0.47
-rustc-hash 2.1.3 (Apache-2.0 OR MIT), source: https://crates.io/crates/rustc-hash/2.1.3
+rustc-hash 2.1.5 (Apache-2.0 OR MIT), source: https://crates.io/crates/rustc-hash/2.1.5
 rustversion 1.0.23 (MIT OR Apache-2.0), source: https://crates.io/crates/rustversion/1.0.23
 semver 1.0.28 (MIT OR Apache-2.0), source: https://crates.io/crates/semver/1.0.28
 serde 1.0.230 (MIT OR Apache-2.0), source: https://crates.io/crates/serde/1.0.230
@@ -2015,7 +2085,7 @@ serde_json 1.0.157 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_j
 serde_repr 0.1.21 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_repr/0.1.21
 serde-untagged 0.1.9 (MIT OR Apache-2.0), source: https://crates.io/crates/serde-untagged/0.1.9
 syn 2.0.119 (MIT OR Apache-2.0), source: https://crates.io/crates/syn/2.0.119
-syn 3.0.9 (MIT OR Apache-2.0), source: https://crates.io/crates/syn/3.0.9
+syn 3.0.10 (MIT OR Apache-2.0), source: https://crates.io/crates/syn/3.0.10
 thiserror 1.0.69 (MIT OR Apache-2.0), source: https://crates.io/crates/thiserror/1.0.69
 thiserror 2.0.21 (MIT OR Apache-2.0), source: https://crates.io/crates/thiserror/2.0.21
 thiserror-impl 1.0.69 (MIT OR Apache-2.0), source: https://crates.io/crates/thiserror-impl/1.0.69
@@ -2229,9 +2299,9 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-apple-native-keyring-store 1.0.2 (MIT OR Apache-2.0), source: https://crates.io/crates/apple-native-keyring-store/1.0.2
+apple-native-keyring-store 1.0.3 (MIT OR Apache-2.0), source: https://crates.io/crates/apple-native-keyring-store/1.0.3
 keyring 4.2.0 (MIT OR Apache-2.0), source: https://crates.io/crates/keyring/4.2.0
-keyring-core 1.0.1 (MIT OR Apache-2.0), source: https://crates.io/crates/keyring-core/1.0.1
+keyring-core 1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/keyring-core/1.1.0
 zbus-secret-service-keyring-store 1.0.1 (MIT OR Apache-2.0), source: https://crates.io/crates/zbus-secret-service-keyring-store/1.0.1
 
 Apache License
@@ -2686,12 +2756,12 @@ SOFTWARE.
 ================================================================================
 
 async-channel 2.5.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-channel/2.5.0
-async-executor 1.14.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-executor/1.14.0
+async-executor 1.14.1 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-executor/1.14.1
 async-io 2.6.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-io/2.6.0
-async-lock 3.4.2 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-lock/3.4.2
-async-process 2.5.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-process/2.5.0
-async-signal 0.2.14 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-signal/0.2.14
-async-task 4.7.1 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-task/4.7.1
+async-lock 3.5.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-lock/3.5.0
+async-process 2.6.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-process/2.6.0
+async-signal 0.2.15 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-signal/0.2.15
+async-task 4.8.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/async-task/4.8.0
 blocking 1.7.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/blocking/1.7.0
 camino 1.2.6 (MIT OR Apache-2.0), source: https://crates.io/crates/camino/1.2.6
 concurrent-queue 2.5.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/concurrent-queue/2.5.0
@@ -2703,9 +2773,9 @@ hermit-abi 0.5.3 (MIT OR Apache-2.0), source: https://crates.io/crates/hermit-ab
 once_cell 1.21.4 (MIT OR Apache-2.0), source: https://crates.io/crates/once_cell/1.21.4
 ordered-stream 0.2.0 (MIT OR Apache-2.0), source: https://crates.io/crates/ordered-stream/0.2.0
 piper 0.2.5 (MIT OR Apache-2.0), source: https://crates.io/crates/piper/0.2.5
-polling 3.11.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/polling/3.11.0
+polling 3.12.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/polling/3.12.0
 servo_arc 0.5.0 (MIT OR Apache-2.0), source: https://crates.io/crates/servo_arc/0.5.0
-simd_cesu8 1.2.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/simd_cesu8/1.2.0
+simd_cesu8 1.2.1 (Apache-2.0 OR MIT), source: https://crates.io/crates/simd_cesu8/1.2.1
 system-deps 7.0.8 (MIT OR Apache-2.0), source: https://crates.io/crates/system-deps/7.0.8
 system-deps 9.0.1 (MIT OR Apache-2.0), source: https://crates.io/crates/system-deps/9.0.1
 
@@ -3215,7 +3285,7 @@ SOFTWARE.
 ================================================================================
 
 atomic-waker 1.1.2 (Apache-2.0 OR MIT), source: https://crates.io/crates/atomic-waker/1.1.2
-futures-lite 2.6.1 (Apache-2.0 OR MIT), source: https://crates.io/crates/futures-lite/2.6.1
+futures-lite 2.7.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/futures-lite/2.7.0
 
 Apache License
                         Version 2.0, January 2004
@@ -3495,7 +3565,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-autocfg 1.5.1 (Apache-2.0 OR MIT), source: https://crates.io/crates/autocfg/1.5.1
+autocfg 1.5.2 (Apache-2.0 OR MIT), source: https://crates.io/crates/autocfg/1.5.2
 
 Apache License
                         Version 2.0, January 2004
@@ -4954,7 +5024,7 @@ DEALINGS IN THE SOFTWARE.
 
 bitflags 2.13.2 (MIT OR Apache-2.0), source: https://crates.io/crates/bitflags/2.13.2
 glob 0.3.4 (MIT OR Apache-2.0), source: https://crates.io/crates/glob/0.3.4
-log 0.4.34 (MIT OR Apache-2.0), source: https://crates.io/crates/log/0.4.34
+log 0.4.35 (MIT OR Apache-2.0), source: https://crates.io/crates/log/0.4.35
 num 0.4.3 (MIT OR Apache-2.0), source: https://crates.io/crates/num/0.4.3
 num-bigint 0.4.8 (MIT OR Apache-2.0), source: https://crates.io/crates/num-bigint/0.4.8
 num-complex 0.4.6 (MIT OR Apache-2.0), source: https://crates.io/crates/num-complex/0.4.6
@@ -5198,7 +5268,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-block-buffer 0.12.1 (MIT OR Apache-2.0), source: https://crates.io/crates/block-buffer/0.12.1
+block-buffer 0.12.2 (MIT OR Apache-2.0), source: https://crates.io/crates/block-buffer/0.12.2
 block-padding 0.4.2 (MIT OR Apache-2.0), source: https://crates.io/crates/block-padding/0.4.2
 
 Apache License
@@ -5433,22 +5503,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-block2 0.6.2 (MIT), source: https://crates.io/crates/block2/0.6.2
-dlopen2 0.8.2 (MIT), source: https://crates.io/crates/dlopen2/0.8.2
-dlopen2_derive 0.4.3 (MIT), source: https://crates.io/crates/dlopen2_derive/0.4.3
-lru_map 0.4.1 (MIT), source: https://www.npmjs.com/package/lru_map/v/0.4.1
-objc2 0.6.5 (MIT), source: https://crates.io/crates/objc2/0.6.5
-objc2-encode 4.1.0 (MIT), source: https://crates.io/crates/objc2-encode/4.1.0
-objc2-foundation 0.3.2 (MIT), source: https://crates.io/crates/objc2-foundation/0.3.2
-webview2-com 0.39.1 (MIT), source: https://crates.io/crates/webview2-com/0.39.1
-webview2-com-macros 0.8.1 (MIT), source: https://crates.io/crates/webview2-com-macros/0.8.1
-webview2-com-sys 0.39.1 (MIT), source: https://crates.io/crates/webview2-com-sys/0.39.1
-
-This package ships no license file. Its license is MIT: https://spdx.org/licenses/MIT.html
-
-================================================================================
-
-brotli 9.1.1 (BSD-3-Clause AND MIT), source: https://crates.io/crates/brotli/9.1.1
+brotli 9.1.6 (BSD-3-Clause AND MIT), source: https://crates.io/crates/brotli/9.1.6
 
 Copyright (c) 2016 Dropbox, Inc.
 All rights reserved.
@@ -5487,7 +5542,7 @@ THE SOFTWARE.
 
 ================================================================================
 
-bumpalo 3.20.3 (MIT OR Apache-2.0), source: https://crates.io/crates/bumpalo/3.20.3
+bumpalo 3.20.4 (MIT OR Apache-2.0), source: https://crates.io/crates/bumpalo/3.20.4
 
 Apache License
                         Version 2.0, January 2004
@@ -5721,7 +5776,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-bytes 1.12.1 (MIT), source: https://crates.io/crates/bytes/1.12.1
+bytes 1.12.2 (MIT), source: https://crates.io/crates/bytes/1.12.2
 
 Copyright (c) 2018 Carl Lerche
 
@@ -6459,22 +6514,22 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-cc 1.10.0 (MIT OR Apache-2.0), source: https://crates.io/crates/cc/1.10.0
+cc 1.14.0 (MIT OR Apache-2.0), source: https://crates.io/crates/cc/1.14.0
 cfg-if 1.0.5 (MIT OR Apache-2.0), source: https://crates.io/crates/cfg-if/1.0.5
 cmake 0.1.58 (MIT OR Apache-2.0), source: https://crates.io/crates/cmake/0.1.58
-filetime 0.2.29 (MIT/Apache-2.0), source: https://crates.io/crates/filetime/0.2.29
-find-msvc-tools 0.1.15 (MIT OR Apache-2.0), source: https://crates.io/crates/find-msvc-tools/0.1.15
+filetime 0.2.30 (MIT/Apache-2.0), source: https://crates.io/crates/filetime/0.2.30
+find-msvc-tools 0.1.18 (MIT OR Apache-2.0), source: https://crates.io/crates/find-msvc-tools/0.1.18
 jobserver 0.1.36 (MIT OR Apache-2.0), source: https://crates.io/crates/jobserver/0.1.36
-js-sys 0.3.106 (MIT OR Apache-2.0), source: https://crates.io/crates/js-sys/0.3.106
+js-sys 0.3.107 (MIT OR Apache-2.0), source: https://crates.io/crates/js-sys/0.3.107
 openssl-probe 0.2.2 (MIT OR Apache-2.0), source: https://crates.io/crates/openssl-probe/0.2.2
 pkg-config 0.3.34 (MIT OR Apache-2.0), source: https://crates.io/crates/pkg-config/0.3.34
-socket2 0.6.5 (MIT OR Apache-2.0), source: https://crates.io/crates/socket2/0.6.5
-wasm-bindgen 0.2.129 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen/0.2.129
-wasm-bindgen-futures 0.4.79 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-futures/0.4.79
-wasm-bindgen-macro 0.2.129 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-macro/0.2.129
-wasm-bindgen-macro-support 0.2.129 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-macro-support/0.2.129
-wasm-bindgen-shared 0.2.129 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-shared/0.2.129
-web-sys 0.3.106 (MIT OR Apache-2.0), source: https://crates.io/crates/web-sys/0.3.106
+socket2 0.6.7 (MIT OR Apache-2.0), source: https://crates.io/crates/socket2/0.6.7
+wasm-bindgen 0.2.130 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen/0.2.130
+wasm-bindgen-futures 0.4.80 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-futures/0.4.80
+wasm-bindgen-macro 0.2.130 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-macro/0.2.130
+wasm-bindgen-macro-support 0.2.130 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-macro-support/0.2.130
+wasm-bindgen-shared 0.2.130 (MIT OR Apache-2.0), source: https://crates.io/crates/wasm-bindgen-shared/0.2.130
+web-sys 0.3.107 (MIT OR Apache-2.0), source: https://crates.io/crates/web-sys/0.3.107
 
 Apache License
                         Version 2.0, January 2004
@@ -8185,7 +8240,7 @@ SOFTWARE.
 
 ================================================================================
 
-combine 4.6.9 (MIT), source: https://crates.io/crates/combine/4.6.9
+combine 4.6.10 (MIT), source: https://crates.io/crates/combine/4.6.10
 
 The MIT License (MIT)
 
@@ -8214,7 +8269,6 @@ THE SOFTWARE.
 comma-separated-tokens 2.0.3 (MIT), source: https://www.npmjs.com/package/comma-separated-tokens/v/2.0.3
 hast-util-whitespace 3.0.0 (MIT), source: https://www.npmjs.com/package/hast-util-whitespace/v/3.0.0
 html-void-elements 3.0.0 (MIT), source: https://www.npmjs.com/package/html-void-elements/v/3.0.0
-mdast-util-to-hast 13.2.1 (MIT), source: https://www.npmjs.com/package/mdast-util-to-hast/v/13.2.1
 space-separated-tokens 2.0.2 (MIT), source: https://www.npmjs.com/package/space-separated-tokens/v/2.0.2
 unist-util-stringify-position 4.0.0 (MIT), source: https://www.npmjs.com/package/unist-util-stringify-position/v/4.0.0
 zwitch 2.0.4 (MIT), source: https://www.npmjs.com/package/zwitch/v/2.0.4
@@ -8244,8 +8298,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-const-oid 0.10.2 (Apache-2.0 OR MIT), source: https://crates.io/crates/const-oid/0.10.2
-cpufeatures 0.3.1 (MIT OR Apache-2.0), source: https://crates.io/crates/cpufeatures/0.3.1
+const-oid 0.10.3 (Apache-2.0 OR MIT), source: https://crates.io/crates/const-oid/0.10.3
+cpufeatures 0.3.2 (MIT OR Apache-2.0), source: https://crates.io/crates/cpufeatures/0.3.2
 
 Apache License
                         Version 2.0, January 2004
@@ -8479,7 +8533,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-cookie 0.18.3 (MIT OR Apache-2.0), source: https://crates.io/crates/cookie/0.18.3
+cookie 0.18.4 (MIT OR Apache-2.0), source: https://crates.io/crates/cookie/0.18.4
 
 Apache License
                         Version 2.0, January 2004
@@ -9418,7 +9472,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-crc32fast 1.5.3 (MIT OR Apache-2.0), source: https://crates.io/crates/crc32fast/1.5.3
+crc32fast 1.5.6 (MIT OR Apache-2.0), source: https://crates.io/crates/crc32fast/1.5.6
 
 Apache License
                            Version 2.0, January 2004
@@ -11329,7 +11383,8 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 ================================================================================
 
-ctor 1.0.13 (Apache-2.0 OR MIT), source: https://crates.io/crates/ctor/1.0.13
+ctor 1.0.15 (Apache-2.0 OR MIT), source: https://crates.io/crates/ctor/1.0.15
+link-section 0.19.5 (Apache-2.0 OR MIT), source: https://crates.io/crates/link-section/0.19.5
 
 Apache License
                            Version 2.0, January 2004
@@ -11543,7 +11598,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ================================================================================
 
-ctutils 0.4.6 (Apache-2.0 OR MIT), source: https://crates.io/crates/ctutils/0.4.6
+ctutils 0.4.9 (Apache-2.0 OR MIT), source: https://crates.io/crates/ctutils/0.4.9
 
 Apache License
                            Version 2.0, January 2004
@@ -14423,7 +14478,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-errno 0.3.14 (MIT OR Apache-2.0), source: https://crates.io/crates/errno/0.3.14
+errno 0.3.15 (MIT OR Apache-2.0), source: https://crates.io/crates/errno/0.3.15
 
 Apache License
                         Version 2.0, January 2004
@@ -15071,7 +15126,7 @@ SOFTWARE.
 
 ================================================================================
 
-flate2 1.1.10 (MIT OR Apache-2.0), source: https://crates.io/crates/flate2/1.1.10
+flate2 1.1.11 (MIT OR Apache-2.0), source: https://crates.io/crates/flate2/1.1.11
 
 Apache License
                         Version 2.0, January 2004
@@ -15793,7 +15848,7 @@ SOFTWARE.
 
 ================================================================================
 
-form_urlencoded 1.2.2 (MIT OR Apache-2.0), source: https://crates.io/crates/form_urlencoded/1.2.2
+form_urlencoded 1.2.3 (MIT OR Apache-2.0), source: https://crates.io/crates/form_urlencoded/1.2.3
 
 Apache License
                         Version 2.0, January 2004
@@ -16740,7 +16795,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-getrandom 0.4.3 (MIT OR Apache-2.0), source: https://crates.io/crates/getrandom/0.4.3
+getrandom 0.4.4 (MIT OR Apache-2.0), source: https://crates.io/crates/getrandom/0.4.4
 
 Apache License
                         Version 2.0, January 2004
@@ -16976,7 +17031,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 
 hashbrown 0.12.3 (MIT OR Apache-2.0), source: https://crates.io/crates/hashbrown/0.12.3
-hashbrown 0.17.1 (MIT OR Apache-2.0), source: https://crates.io/crates/hashbrown/0.17.1
+hashbrown 0.17.2 (MIT OR Apache-2.0), source: https://crates.io/crates/hashbrown/0.17.2
 
 Apache License
                         Version 2.0, January 2004
@@ -17211,6 +17266,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 
 hast-util-to-html 9.0.5 (MIT), source: https://www.npmjs.com/package/hast-util-to-html/v/9.0.5
+mdast-util-to-hast 13.2.2 (MIT), source: https://www.npmjs.com/package/mdast-util-to-hast/v/13.2.2
 micromark-util-character 2.1.1 (MIT), source: https://www.npmjs.com/package/micromark-util-character/v/2.1.1
 micromark-util-encode 2.0.1 (MIT), source: https://www.npmjs.com/package/micromark-util-encode/v/2.0.1
 micromark-util-sanitize-uri 2.0.1 (MIT), source: https://www.npmjs.com/package/micromark-util-sanitize-uri/v/2.0.1
@@ -17218,7 +17274,7 @@ micromark-util-symbol 2.0.1 (MIT), source: https://www.npmjs.com/package/microma
 micromark-util-types 2.0.3 (MIT), source: https://www.npmjs.com/package/micromark-util-types/v/2.0.3
 unist-util-visit 5.2.0 (MIT), source: https://www.npmjs.com/package/unist-util-visit/v/5.2.0
 unist-util-visit-parents 6.1.0 (MIT), source: https://www.npmjs.com/package/unist-util-visit-parents/v/6.1.0
-vfile-message 4.0.3 (MIT), source: https://www.npmjs.com/package/vfile-message/v/4.0.3
+vfile-message 4.0.4 (MIT), source: https://www.npmjs.com/package/vfile-message/v/4.0.4
 
 (The MIT License)
 
@@ -17246,7 +17302,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ================================================================================
 
 heck 0.5.0 (MIT OR Apache-2.0), source: https://crates.io/crates/heck/0.5.0
-unicode-segmentation 1.13.3 (MIT OR Apache-2.0), source: https://crates.io/crates/unicode-segmentation/1.13.3
+unicode-segmentation 1.14.0 (MIT OR Apache-2.0), source: https://crates.io/crates/unicode-segmentation/1.14.0
 
 Apache License
                         Version 2.0, January 2004
@@ -18414,7 +18470,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-http 1.5.0 (MIT OR Apache-2.0), source: https://crates.io/crates/http/1.5.0
+http 1.6.0 (MIT OR Apache-2.0), source: https://crates.io/crates/http/1.6.0
 
 Apache License
                         Version 2.0, January 2004
@@ -18907,7 +18963,7 @@ THE SOFTWARE.
 
 ================================================================================
 
-hybrid-array 0.4.15 (MIT OR Apache-2.0), source: https://crates.io/crates/hybrid-array/0.4.15
+hybrid-array 0.4.16 (MIT OR Apache-2.0), source: https://crates.io/crates/hybrid-array/0.4.16
 
 Apache License
                         Version 2.0, January 2004
@@ -19141,7 +19197,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-hyper 1.12.0 (MIT), source: https://crates.io/crates/hyper/1.12.0
+hyper 1.13.1 (MIT), source: https://crates.io/crates/hyper/1.13.1
 
 Copyright (c) 2014-2026 Sean McArthur
 
@@ -19165,7 +19221,7 @@ THE SOFTWARE.
 
 ================================================================================
 
-hyper-rustls 0.27.10 (Apache-2.0 OR ISC OR MIT), source: https://crates.io/crates/hyper-rustls/0.27.10
+hyper-rustls 0.27.11 (Apache-2.0 OR ISC OR MIT), source: https://crates.io/crates/hyper-rustls/0.27.11
 rustls 0.23.49 (Apache-2.0 OR ISC OR MIT), source: https://crates.io/crates/rustls/0.23.49
 
 Apache License
@@ -19418,7 +19474,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-hyper-util 0.1.21 (MIT), source: https://crates.io/crates/hyper-util/0.1.21
+hyper-util 0.1.22 (MIT), source: https://crates.io/crates/hyper-util/0.1.22
 
 Copyright (c) 2023-2025 Sean McArthur
 
@@ -19797,7 +19853,7 @@ SOFTWARE.
 
 idna 1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/idna/1.1.0
 percent-encoding 2.3.2 (MIT OR Apache-2.0), source: https://crates.io/crates/percent-encoding/2.3.2
-url 2.5.8 (MIT OR Apache-2.0), source: https://crates.io/crates/url/2.5.8
+url 2.5.9 (MIT OR Apache-2.0), source: https://crates.io/crates/url/2.5.9
 
 Apache License
                         Version 2.0, January 2004
@@ -20266,7 +20322,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 
 indexmap 1.9.3 (Apache-2.0 OR MIT), source: https://crates.io/crates/indexmap/1.9.3
-indexmap 2.14.2 (Apache-2.0 OR MIT), source: https://crates.io/crates/indexmap/2.14.2
+indexmap 2.15.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/indexmap/2.15.0
 
 Apache License
                         Version 2.0, January 2004
@@ -20526,7 +20582,7 @@ SOFTWARE.
 
 ================================================================================
 
-inout 0.2.5 (MIT OR Apache-2.0), source: https://crates.io/crates/inout/0.2.5
+inout 0.2.6 (MIT OR Apache-2.0), source: https://crates.io/crates/inout/0.2.6
 
 Apache License
                         Version 2.0, January 2004
@@ -20761,7 +20817,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-ipnet 2.12.2 (MIT OR Apache-2.0), source: https://crates.io/crates/ipnet/2.12.2
+ipnet 2.12.3 (MIT OR Apache-2.0), source: https://crates.io/crates/ipnet/2.12.3
 
 Apache License
                            Version 2.0, January 2004
@@ -21289,8 +21345,8 @@ SOFTWARE.
 
 ================================================================================
 
-jni 0.22.4 (MIT OR Apache-2.0), source: https://crates.io/crates/jni/0.22.4
-jni-macros 0.22.4 (MIT OR Apache-2.0), source: https://crates.io/crates/jni-macros/0.22.4
+jni 0.22.5 (MIT OR Apache-2.0), source: https://crates.io/crates/jni/0.22.5
+jni-macros 0.22.5 (MIT OR Apache-2.0), source: https://crates.io/crates/jni-macros/0.22.5
 jni-sys-macros 0.4.1 (MIT OR Apache-2.0), source: https://crates.io/crates/jni-sys-macros/0.4.1
 ndk 0.9.0 (MIT OR Apache-2.0), source: https://crates.io/crates/ndk/0.9.0
 ndk-context 0.1.1 (MIT OR Apache-2.0), source: https://crates.io/crates/ndk-context/0.1.1
@@ -23165,7 +23221,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-litrs 1.0.1 (MIT OR Apache-2.0), source: https://crates.io/crates/litrs/1.0.1
+litrs 1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/litrs/1.1.0
 
 Apache License
                         Version 2.0, January 2004
@@ -23659,7 +23715,7 @@ SOFTWARE.
 
 ================================================================================
 
-mac-notification-sys 0.6.15 (MIT/Apache-2.0), source: https://crates.io/crates/mac-notification-sys/0.6.15
+mac-notification-sys 0.6.16 (MIT/Apache-2.0), source: https://crates.io/crates/mac-notification-sys/0.6.16
 winapi-i686-pc-windows-gnu 0.4.0 (MIT/Apache-2.0), source: https://crates.io/crates/winapi-i686-pc-windows-gnu/0.4.0
 winapi-x86_64-pc-windows-gnu 0.4.0 (MIT/Apache-2.0), source: https://crates.io/crates/winapi-x86_64-pc-windows-gnu/0.4.0
 
@@ -23691,7 +23747,7 @@ SOFTWARE.
 
 ================================================================================
 
-mime 0.3.17 (MIT OR Apache-2.0), source: https://crates.io/crates/mime/0.3.17
+mime 0.3.18 (MIT OR Apache-2.0), source: https://crates.io/crates/mime/0.3.18
 
 Apache License
                         Version 2.0, January 2004
@@ -23919,9 +23975,9 @@ THE SOFTWARE.
 
 ================================================================================
 
-minisign-verify 0.3.0 (MIT), source: https://crates.io/crates/minisign-verify/0.3.0
+minisign-verify 0.3.2 (MIT), source: https://crates.io/crates/minisign-verify/0.3.2
 
-Copyright (c) 2019-2025 Frank Denis
+Copyright (c) 2019-2026 Frank Denis
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -23949,7 +24005,11 @@ DEALINGS IN THE SOFTWARE.
 
 --
 
-Code in the src/crypto folder is derived from the rust-crypto project:
+The sha512.rs, sha256.rs and slh_dsa.rs files in the src/crypto folder
+are covered by the license above.
+
+The other files in the src/crypto folder (blake2b.rs, cryptoutil.rs,
+curve25519.rs and ed25519.rs) are derived from the rust-crypto project:
 https://github.com/DaGenix/rust-crypto
 
 Original ISC license follows:
@@ -24237,7 +24297,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ================================================================================
 
-mio 1.2.4 (MIT), source: https://crates.io/crates/mio/1.2.4
+mio 1.2.6 (MIT), source: https://crates.io/crates/mio/1.2.6
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
@@ -24543,7 +24603,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-notify-rust 4.18.2 (MIT OR Apache-2.0), source: https://crates.io/crates/notify-rust/4.18.2
+notify-rust 4.19.0 (MIT OR Apache-2.0), source: https://crates.io/crates/notify-rust/4.19.0
 
 Apache License
                            Version 2.0, January 2004
@@ -26149,7 +26209,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-pin-project-lite 0.2.17 (Apache-2.0 OR MIT), source: https://crates.io/crates/pin-project-lite/0.2.17
+pin-project-lite 0.2.19 (Apache-2.0 OR MIT), source: https://crates.io/crates/pin-project-lite/0.2.19
 
 Apache License
                            Version 2.0, January 2004
@@ -26356,7 +26416,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-plist 1.10.3 (MIT), source: https://crates.io/crates/plist/1.10.3
+plist 1.10.5 (MIT), source: https://crates.io/crates/plist/1.10.5
 
 Copyright (c) 2015 Edward Barnard
 
@@ -26869,6 +26929,7 @@ SOFTWARE.
 ================================================================================
 
 property-information 7.2.0 (MIT), source: https://www.npmjs.com/package/property-information/v/7.2.0
+stringify-entities 4.0.5 (MIT), source: https://www.npmjs.com/package/stringify-entities/v/4.0.5
 
 (The MIT License)
 
@@ -26924,13 +26985,13 @@ THE SOFTWARE.
 ================================================================================
 
 r-efi 5.3.0 (MIT OR Apache-2.0 OR LGPL-2.1-or-later), source: https://crates.io/crates/r-efi/5.3.0
-r-efi 6.0.0 (MIT OR Apache-2.0 OR LGPL-2.1-or-later), source: https://crates.io/crates/r-efi/6.0.0
+r-efi 7.2.0 (MIT OR Apache-2.0 OR LGPL-2.1-or-later), source: https://crates.io/crates/r-efi/7.2.0
 
 This package ships no license file. Its license is MIT OR Apache-2.0 OR LGPL-2.1-or-later: https://spdx.org/licenses/MIT.html
 
 ================================================================================
 
-rand 0.10.4 (MIT OR Apache-2.0), source: https://crates.io/crates/rand/0.10.4
+rand 0.10.5 (MIT OR Apache-2.0), source: https://crates.io/crates/rand/0.10.5
 
 Apache License
                         Version 2.0, January 2004
@@ -28508,7 +28569,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-rustls-pki-types 1.15.1 (MIT OR Apache-2.0), source: https://crates.io/crates/rustls-pki-types/1.15.1
+rustls-pki-types 1.16.0 (MIT OR Apache-2.0), source: https://crates.io/crates/rustls-pki-types/1.16.0
 
 Apache License
                         Version 2.0, January 2004
@@ -28972,7 +29033,7 @@ SOFTWARE.
 
 ================================================================================
 
-rustls-webpki 0.103.16 (ISC), source: https://crates.io/crates/rustls-webpki/0.103.16
+rustls-webpki 0.103.17 (ISC), source: https://crates.io/crates/rustls-webpki/0.103.17
 
 Except as otherwise noted, this project is licensed under the following
 (ISC-style) terms:
@@ -29056,9 +29117,10 @@ For more information, please refer to <http://unlicense.org/>
 
 ================================================================================
 
-schannel 0.1.30 (MIT), source: https://crates.io/crates/schannel/0.1.30
+schannel 0.1.31 (MIT), source: https://crates.io/crates/schannel/0.1.31
 
 Copyright (c) 2015 steffengy
+Portions of `src/link.rs` copyright (c) Microsoft Corporation.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -29799,12 +29861,12 @@ This package ships no license file. Its license is MPL-2.0: https://spdx.org/lic
 
 ================================================================================
 
-serde_spanned 1.1.2 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_spanned/1.1.2
-toml 1.1.8+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml/1.1.8+spec-1.1.0
-toml_datetime 1.1.2+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_datetime/1.1.2+spec-1.1.0
-toml_edit 0.25.17+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_edit/0.25.17+spec-1.1.0
-toml_parser 1.1.5+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_parser/1.1.5+spec-1.1.0
-toml_writer 1.1.3+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_writer/1.1.3+spec-1.1.0
+serde_spanned 1.1.3 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_spanned/1.1.3
+toml 1.2.3+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml/1.2.3+spec-1.1.0
+toml_datetime 1.1.3+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0
+toml_edit 0.25.22+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0
+toml_parser 1.1.7+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0
+toml_writer 1.2.0+spec-1.1.0 (MIT OR Apache-2.0), source: https://crates.io/crates/toml_writer/1.2.0+spec-1.1.0
 
 Apache License
                            Version 2.0, January 2004
@@ -30032,8 +30094,8 @@ SOFTWARE.
 
 ================================================================================
 
-serde_with 3.24.0 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_with/3.24.0
-serde_with_macros 3.24.0 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_with_macros/3.24.0
+serde_with 3.25.0 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_with/3.25.0
+serde_with_macros 3.25.0 (MIT OR Apache-2.0), source: https://crates.io/crates/serde_with_macros/3.25.0
 
 Apache License
                         Version 2.0, January 2004
@@ -30498,7 +30560,7 @@ SOFTWARE.
 
 ================================================================================
 
-sha2 0.11.1 (MIT OR Apache-2.0), source: https://crates.io/crates/sha2/0.11.1
+sha2 0.11.3 (MIT OR Apache-2.0), source: https://crates.io/crates/sha2/0.11.3
 
 Apache License
                         Version 2.0, January 2004
@@ -30777,7 +30839,7 @@ THE SOFTWARE.
 
 ================================================================================
 
-signal-hook-registry 1.4.8 (MIT OR Apache-2.0), source: https://crates.io/crates/signal-hook-registry/1.4.8
+signal-hook-registry 1.4.9 (MIT OR Apache-2.0), source: https://crates.io/crates/signal-hook-registry/1.4.9
 
 Apache License
                         Version 2.0, January 2004
@@ -31240,7 +31302,7 @@ SOFTWARE.
 
 ================================================================================
 
-siphasher 1.0.4 (MIT OR Apache-2.0), source: https://crates.io/crates/siphasher/1.0.4
+siphasher 1.0.5 (MIT OR Apache-2.0), source: https://crates.io/crates/siphasher/1.0.5
 
 Copyright 2012-2016 The Rust Project Developers.
 Copyright 2016-2026 Frank Denis.
@@ -31506,7 +31568,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-smallvec 1.16.4 (MIT OR Apache-2.0), source: https://crates.io/crates/smallvec/1.16.4
+smallvec 1.16.6 (MIT OR Apache-2.0), source: https://crates.io/crates/smallvec/1.16.6
 
 Apache License
                         Version 2.0, January 2004
@@ -32070,34 +32132,6 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ================================================================================
 
-stringify-entities 4.0.4 (MIT), source: https://www.npmjs.com/package/stringify-entities/v/4.0.4
-trim-lines 3.0.1 (MIT), source: https://www.npmjs.com/package/trim-lines/v/3.0.1
-
-(The MIT License)
-
-Copyright (c) 2015 Titus Wormer <mailto:tituswormer@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-================================================================================
-
 strsim 0.11.1 (MIT), source: https://crates.io/crates/strsim/0.11.1
 
 The MIT License (MIT)
@@ -32388,7 +32422,7 @@ SOFTWARE.
 
 ================================================================================
 
-sync_wrapper 1.0.2 (Apache-2.0), source: https://crates.io/crates/sync_wrapper/1.0.2
+sync_wrapper 1.0.3 (Apache-2.0), source: https://crates.io/crates/sync_wrapper/1.0.3
 
 Apache License
                            Version 2.0, January 2004
@@ -33060,7 +33094,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ================================================================================
 
-tar 0.4.46 (MIT OR Apache-2.0), source: https://crates.io/crates/tar/0.4.46
+tar 0.4.47 (MIT OR Apache-2.0), source: https://crates.io/crates/tar/0.4.47
 
 Apache License
                         Version 2.0, January 2004
@@ -34238,7 +34272,7 @@ SOFTWARE.
 ================================================================================
 
 tempfile 3.27.0 (MIT OR Apache-2.0), source: https://crates.io/crates/tempfile/3.27.0
-xattr 1.6.1 (MIT OR Apache-2.0), source: https://crates.io/crates/xattr/1.6.1
+xattr 1.7.0 (MIT OR Apache-2.0), source: https://crates.io/crates/xattr/1.7.0
 
 Apache License
                         Version 2.0, January 2004
@@ -35234,9 +35268,9 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-tracing 0.1.44 (MIT), source: https://crates.io/crates/tracing/0.1.44
-tracing-attributes 0.1.31 (MIT), source: https://crates.io/crates/tracing-attributes/0.1.31
-tracing-core 0.1.36 (MIT), source: https://crates.io/crates/tracing-core/0.1.36
+tracing 0.1.45 (MIT), source: https://crates.io/crates/tracing/0.1.45
+tracing-attributes 0.1.32 (MIT), source: https://crates.io/crates/tracing-attributes/0.1.32
+tracing-core 0.1.37 (MIT), source: https://crates.io/crates/tracing-core/0.1.37
 
 Copyright (c) 2019 Tokio Contributors
 
@@ -35518,6 +35552,33 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ================================================================================
 
+trim-lines 3.0.1 (MIT), source: https://www.npmjs.com/package/trim-lines/v/3.0.1
+
+(The MIT License)
+
+Copyright (c) 2015 Titus Wormer <mailto:tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+================================================================================
+
 try-lock 0.2.5 (MIT), source: https://crates.io/crates/try-lock/0.2.5
 
 Copyright (c) 2018-2023 Sean McArthur
@@ -35540,6 +35601,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+================================================================================
+
+tslib 2.9.1 (0BSD), source: https://www.npmjs.com/package/tslib/v/2.9.1
+
+Copyright (c) Microsoft Corporation.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
 
 ================================================================================
 
@@ -36595,7 +36673,8 @@ SOFTWARE.
 
 ================================================================================
 
-utf8_iter 1.0.4 (Apache-2.0 OR MIT), source: https://crates.io/crates/utf8_iter/1.0.4
+utf_types 1.0.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/utf_types/1.0.0
+utf8_iter 1.1.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/utf8_iter/1.1.0
 
 Apache License
                            Version 2.0, January 2004
@@ -36829,7 +36908,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-uuid 1.29.0 (Apache-2.0 OR MIT), source: https://crates.io/crates/uuid/1.29.0
+uuid 1.29.3 (Apache-2.0 OR MIT), source: https://crates.io/crates/uuid/1.29.3
 
 Apache License
                         Version 2.0, January 2004
@@ -37292,7 +37371,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-version-compare 0.2.1 (MIT), source: https://crates.io/crates/version-compare/0.2.1
+version-compare 0.2.2 (MIT), source: https://crates.io/crates/version-compare/0.2.2
 
 Copyright (c) 2017 Tim Visée
 
@@ -37671,8 +37750,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-webpki-root-certs 1.0.11 (CDLA-Permissive-2.0), source: https://crates.io/crates/webpki-root-certs/1.0.11
-webpki-roots 1.0.11 (CDLA-Permissive-2.0), source: https://crates.io/crates/webpki-roots/1.0.11
+webpki-root-certs 1.0.12 (CDLA-Permissive-2.0), source: https://crates.io/crates/webpki-root-certs/1.0.12
+webpki-roots 1.0.12 (CDLA-Permissive-2.0), source: https://crates.io/crates/webpki-roots/1.0.12
 
 # Community Data License Agreement - Permissive - Version 2.0
 
@@ -38239,10 +38318,13 @@ windows-core 0.62.2 (MIT OR Apache-2.0), source: https://crates.io/crates/window
 windows-future 0.3.2 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-future/0.3.2
 windows-implement 0.60.2 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-implement/0.60.2
 windows-interface 0.59.3 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-interface/0.59.3
+windows-link 0.100.0 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-link/0.100.0
+windows-link 0.101.0 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-link/0.101.0
 windows-link 0.2.1 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-link/0.2.1
 windows-numerics 0.3.1 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-numerics/0.3.1
 windows-result 0.4.1 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-result/0.4.1
 windows-strings 0.5.1 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-strings/0.5.1
+windows-sys 0.101.0 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-sys/0.101.0
 windows-sys 0.45.0 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-sys/0.45.0
 windows-sys 0.52.0 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-sys/0.52.0
 windows-sys 0.61.2 (MIT OR Apache-2.0), source: https://crates.io/crates/windows-sys/0.61.2
@@ -38713,7 +38795,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-winnow 1.0.4 (MIT), source: https://crates.io/crates/winnow/1.0.4
+winnow 1.0.5 (MIT), source: https://crates.io/crates/winnow/1.0.5
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -39014,8 +39096,11 @@ Creator: Person: Daniel Thompson-Yvetot
 ================================================================================
 
 zbus 5.19.0 (MIT), source: https://crates.io/crates/zbus/5.19.0
+zbus 6.6.0 (MIT), source: https://crates.io/crates/zbus/6.6.0
 zbus_macros 5.19.0 (MIT), source: https://crates.io/crates/zbus_macros/5.19.0
+zbus_macros 6.6.0 (MIT), source: https://crates.io/crates/zbus_macros/6.6.0
 zbus_names 4.3.5 (MIT), source: https://crates.io/crates/zbus_names/4.3.5
+zbus_utils 6.2.0 (MIT), source: https://crates.io/crates/zbus_utils/6.2.0
 zvariant 5.15.1 (MIT), source: https://crates.io/crates/zvariant/5.15.1
 zvariant_derive 5.15.1 (MIT), source: https://crates.io/crates/zvariant_derive/5.15.1
 
@@ -39047,7 +39132,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-zcheapstr 1.1.0 (MIT), source: https://crates.io/crates/zcheapstr/1.1.0
+zcheapstr 1.4.0 (MIT), source: https://crates.io/crates/zcheapstr/1.4.0
 
 Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
 
@@ -39077,7 +39162,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-zeroize 1.9.1 (Apache-2.0 OR MIT), source: https://crates.io/crates/zeroize/1.9.1
+zeroize 1.9.2 (Apache-2.0 OR MIT), source: https://crates.io/crates/zeroize/1.9.2
 
 Apache License
                            Version 2.0, January 2004
@@ -39311,7 +39396,7 @@ DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 
-zlib-rs 0.6.8 (Zlib), source: https://crates.io/crates/zlib-rs/0.6.8
+zlib-rs 0.6.10 (Zlib), source: https://crates.io/crates/zlib-rs/0.6.10
 
 (C) 2024 Trifecta Tech Foundation 
 
@@ -39332,3 +39417,69 @@ freely, subject to the following restrictions:
    misrepresented as being the original software.
 
 3. This notice may not be removed or altered from any source distribution.
+
+================================================================================
+
+zocket 0.2.1 (MIT), source: https://crates.io/crates/zocket/0.2.1
+
+Copyright (c) 2026 Zeeshan Ali Khan & zocket contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+================================================================================
+
+zruntime 0.2.5 (MIT), source: https://crates.io/crates/zruntime/0.2.5
+
+Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+The broadcast channel (`src/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its
+benchmark (`benches/broadcast.rs`) come from the async-broadcast crate
+(https://github.com/smol-rs/async-broadcast), under the license above and this notice:
+
+Copyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan

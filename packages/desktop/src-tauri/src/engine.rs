@@ -129,8 +129,9 @@ pub struct Path {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Name {
+pub struct Label {
     pub name: String,
+    pub color: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -193,7 +194,7 @@ pub struct PullRequest {
     pub repository: Repository,
     pub author: Option<Actor>,
     pub merged_by: Option<Actor>,
-    pub labels: Nodes<Name>,
+    pub labels: Nodes<Label>,
     pub review_requests: Nodes<ReviewRequest>,
     pub latest_opinionated_reviews: Nodes<Review>,
     pub mine: Nodes<MyReview>,
@@ -234,7 +235,7 @@ struct PanelPr<'a> {
     repository: &'a Repository,
     author: &'a Option<Actor>,
     merged_by: &'a Option<Actor>,
-    labels: &'a Nodes<Name>,
+    labels: &'a Nodes<Label>,
     review_requests: &'a Nodes<ReviewRequest>,
     latest_opinionated_reviews: &'a Nodes<Review>,
     comments: u32,
@@ -249,7 +250,7 @@ fn fragment(files: bool, requests: bool) -> String {
         repository {{ nameWithOwner }}
         author {{ {ACTOR} }}
         mergedBy {{ {ACTOR} }}
-        labels(first: 20) {{ nodes {{ name }} }}
+        labels(first: 20) {{ nodes {{ name color }} }}
         reviewRequests(first: 20) {{ nodes {{ requestedReviewer {{ __typename ... on User {{ login avatarUrl(size: 64) }} ... on Team {{ slug organization {{ login }} }} }} }} }}
         latestOpinionatedReviews(first: 20) {{ nodes {{ author {{ {ACTOR} }} state submittedAt url body }} }}
         mine: reviews(last: 20, author: $login) {{ nodes {{ state submittedAt commit {{ oid }} }} }}

@@ -13,6 +13,7 @@ import { useState, type ReactNode } from "react";
 
 import { Face } from "@/components/avatar/avatar";
 import { Button } from "@/components/button/button";
+import { LabelChip } from "@/components/label-chip/label-chip";
 import { Picker, type Choice } from "@/components/picker/picker";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip/tooltip";
 import type { Pull } from "@/hooks/use-pull/use-pull";
@@ -42,26 +43,6 @@ import {
   type Reviewer,
   type Team,
 } from "@/utils/manage/manage";
-
-export function LabelChip({
-  label,
-  className,
-}: {
-  label: Pick<Label, "name" | "color">;
-  className?: string | undefined;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-5 max-w-full items-center gap-1.5 rounded-full bg-fill px-2 text-subheadline",
-        className,
-      )}
-    >
-      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: `#${label.color}` }} aria-hidden />
-      <span className="truncate">{label.name}</span>
-    </span>
-  );
-}
 
 function Section({
   id,

@@ -27,7 +27,7 @@ export type PullRequest = {
   repository: { nameWithOwner: string };
   author: Actor;
   mergedBy: Actor;
-  labels: { nodes: Array<{ name: string }> };
+  labels: { nodes: Array<{ name: string; color: string }> };
   reviewRequests: {
     nodes: Array<{
       requestedReviewer:

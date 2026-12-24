@@ -37,7 +37,7 @@ function pr(overrides: Record<string, unknown>) {
     repository: { nameWithOwner: "acme/web" },
     author: people.ana,
     mergedBy: null,
-    labels: { nodes: [] },
+    labels: { nodes: [] as Array<{ name: string; color: string }> },
     reviewRequests: { nodes: [] },
     latestOpinionatedReviews: { nodes: [] },
     mine: { nodes: [] },
@@ -525,6 +525,20 @@ const item = (
   ],
   ...extra,
 });
+review[0]!.labels = {
+  nodes: [
+    { name: "checkout", color: "1d76db" },
+    { name: "bug", color: "d73a4a" },
+  ],
+};
+review[1]!.labels = {
+  nodes: [
+    { name: "billing", color: "0e8a16" },
+    { name: "needs design", color: "fbca04" },
+    { name: "accessibility", color: "5319e7" },
+    { name: "p1", color: "b60205" },
+  ],
+};
 const [promo, invoices, flaky, reasons] = [review[0]!, review[1]!, review[2]!, review[3]!];
 const [billing, search, upgrade] = [involved[0]!, involved[1]!, involved[2]!];
 const [history, onboarding] = [authored[0]!, authored[1]!];

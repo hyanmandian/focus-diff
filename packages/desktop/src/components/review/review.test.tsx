@@ -70,6 +70,7 @@ type PendingStub = {
 };
 type QueueStub = {
   next: Visit | null;
+  isLast: Mock<() => Promise<boolean>>;
   previous: Visit | null;
   go: Mock<(done?: boolean) => Promise<boolean>>;
   goTo: Mock<(to: Visit) => Promise<void>>;
@@ -99,6 +100,7 @@ const h = vi.hoisted(() => {
     }),
     queue: (over: Partial<QueueStub> = {}): QueueStub => ({
       next: null,
+      isLast: vi.fn<() => Promise<boolean>>(() => Promise.resolve(false)),
       previous: null,
       go: vi.fn<(done?: boolean) => Promise<boolean>>(() => Promise.resolve(true)),
       goTo: vi.fn<(to: Visit) => Promise<void>>(() => Promise.resolve()),
@@ -269,7 +271,6 @@ vi.mock("@/components/pull-menus/pull-menus", () => ({
       Merge details
     </button>
   ),
-  PullMenuItems: () => null,
 }));
 vi.mock("@/components/action-buttons/action-buttons", () => ({
   ActionButtons: ({ onResult }: { onResult: (message: string, ok: boolean) => void }) => {
@@ -512,6 +513,15 @@ afterEach(async () => {
 });
 
 const TARGET: Target = { id: "PR_7", repo: "acme/shop", number: 7, teams: ["acme/web"], queue: "q1" };
+
+const stackPart = (number: number): StackPull => ({
+  id: `PR_${number}`,
+  number,
+  title: `Part ${number}`,
+  author: null,
+  isDraft: false,
+  decision: null,
+});
 
 async function openReview(target: Target = TARGET) {
   const view = render(<Review target={target} />);
@@ -1708,30 +1718,25 @@ describe("Review", () => {
       expect(screen.getByText("Merged").closest("header")).toBeTruthy();
     });
 
-    it("opens the pull request on GitHub and shows the shortcuts from the More menu", async () => {
+    it("opens the pull request on GitHub and copies its link, right from the toolbar", async () => {
       await openReview();
-      await userEvent.click(button("More"));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Open on GitHub" }));
+      await userEvent.click(button("Open on GitHub"));
       expect(sent("open_url")).toEqual([{ url: "https://github.com/acme/shop/pull/7" }]);
       const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-      await userEvent.click(button("More"));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Copy Link" }));
+      await userEvent.click(button("Copy Link"));
       expect(writeText).toHaveBeenCalledWith("https://github.com/acme/shop/pull/7");
       await waitFor(() => {
         expect(screen.getByRole("status").textContent).toBe("Link copied");
       });
       writeText.mockRestore();
-      await userEvent.click(button("More"));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Keyboard Shortcuts" }));
-      expect(screen.getByRole("dialog")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "More" })).toBeNull();
     });
 
     it("leaves the review when you confirm it", async () => {
       vi.mocked(leaveReview).mockImplementation(() => Promise.resolve());
       await openReview();
       confirmed = false;
-      await userEvent.click(button("More"));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Leave This Review…" }));
+      await userEvent.click(button("Leave This Review…"));
       expect(leaveReview).not.toHaveBeenCalled();
       confirmed = true;
       await menu("leave");
@@ -1792,6 +1797,26 @@ describe("Review", () => {
       expect(sent("reviewed")).toEqual([{ prId: "PR_7" }]);
       expect(loadThreads).toHaveBeenCalled();
       expect(localStorage.getItem("review-body:PR_7")).toBe('""');
+    });
+
+    it("celebrates when it was the queue's last one", async () => {
+      h.queue.isLast.mockResolvedValue(true);
+      await openReview();
+      await menu("submit");
+      await userEvent.click(screen.getAllByRole("button", { name: "Comment" }).at(-1)!);
+      expect(await screen.findByRole("dialog", { name: "Queue cleared!" })).toBeTruthy();
+    });
+
+    it("doesn't celebrate with more of the stack to go", async () => {
+      h.stack = { pulls: [stackPart(7), stackPart(8)], at: 0 };
+      h.queue.isLast.mockResolvedValue(true);
+      await openReview();
+      await menu("submit");
+      await userEvent.click(screen.getAllByRole("button", { name: "Comment" }).at(-1)!);
+      await waitFor(() => {
+        expect(screen.getByRole("status").textContent).toBe("Review sent");
+      });
+      expect(h.queue.isLast).not.toHaveBeenCalled();
     });
 
     it("says why GitHub didn't take it", async () => {
@@ -1933,15 +1958,7 @@ describe("Review", () => {
     });
 
     it("goes up a stack opened from outside any queue", async () => {
-      const part = (number: number): StackPull => ({
-        id: `PR_${number}`,
-        number,
-        title: `Part ${number}`,
-        author: null,
-        isDraft: false,
-        decision: null,
-      });
-      h.stack = { pulls: [part(7), part(8)], at: 0 };
+      h.stack = { pulls: [stackPart(7), stackPart(8)], at: 0 };
       await openReview({ ...TARGET, queue: undefined });
       await userEvent.click(button("Next in the stack: #8 Part 8"));
       expect(h.queue.goTo.mock.calls[0]?.[0].queue).toBeNull();
@@ -1955,7 +1972,11 @@ describe("Review", () => {
       };
       await openReview();
       await userEvent.click(button("Next"));
-      expect(screen.getByRole("status").textContent).toBe("Nothing else waiting in Waiting on me");
+      expect(screen.getByRole("dialog", { name: "End of the queue" }).textContent).toContain("in Waiting on me.");
+      press("?");
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      await userEvent.click(button("Stay a Bit Longer"));
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("calls it this queue when it has no name", async () => {
@@ -1986,9 +2007,12 @@ describe("Review", () => {
       h.queue.go.mockResolvedValue(false);
       press("e");
       expect(h.queue.go).toHaveBeenCalledTimes(2);
-      await waitFor(() => {
-        expect(screen.getByRole("status").textContent).toBe("Done. Nothing else waiting in Waiting on me");
-      });
+      expect((await screen.findByRole("dialog", { name: "Queue cleared!" })).textContent).toContain(
+        "in Waiting on me.",
+      );
+      press("e");
+      expect(h.queue.go).toHaveBeenCalledTimes(2);
+      await userEvent.click(button("Stay a Bit Longer"));
       press("e", { altKey: true });
       expect(h.queue.go).toHaveBeenCalledTimes(2);
       const modal = document.createElement("div");
@@ -2010,9 +2034,7 @@ describe("Review", () => {
       unmount();
       await openReview({ ...TARGET, queue: "gone" });
       press("e");
-      await waitFor(() => {
-        expect(screen.getByRole("status").textContent).toBe("Done. Nothing else waiting in this queue");
-      });
+      expect((await screen.findByRole("dialog", { name: "Queue cleared!" })).textContent).toContain("in this queue.");
     });
   });
 
@@ -2077,12 +2099,8 @@ describe("Review", () => {
         expect(sent("menu_state")).not.toHaveLength(0);
       });
       await menu("open-github");
-      await userEvent.click(button("More"));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Open on GitHub" }));
       expect(sent("open_url")).toEqual([]);
-      await userEvent.click(button("More"));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Copy Link" }));
-      expect(screen.queryByText("Link copied")).toBeNull();
+      expect(screen.queryByRole("group", { name: "This pull request" })).toBeNull();
     });
 
     it("doesn't mind when the menu bar can't be told", async () => {

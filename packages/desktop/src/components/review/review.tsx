@@ -9,7 +9,6 @@ import {
   GitCommitHorizontal,
   GitMerge,
   Loader2,
-  MoreHorizontal,
   Pilcrow,
   RefreshCw,
   Rows2,
@@ -38,13 +37,7 @@ import { Checkbox } from "@/components/checkbox/checkbox";
 import { CommentNav } from "@/components/comment-nav/comment-nav";
 import { RangeBanner, RangePicker } from "@/components/commits/commits";
 import { Diffs, type DiffsHandle, type LinkTarget } from "@/components/diffs/diffs";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/dropdown-menu/dropdown-menu";
 import { FileTree } from "@/components/file-tree/file-tree";
 import { FilterBar, type Next } from "@/components/filter-bar/filter-bar";
 import { FindBar } from "@/components/find-bar/find-bar";
@@ -53,8 +46,10 @@ import { Kbd } from "@/components/kbd/kbd";
 import { Overview } from "@/components/overview/overview";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/popover/popover";
 import { Progress } from "@/components/progress/progress";
-import { MergeMenuItems, PullMenuItems } from "@/components/pull-menus/pull-menus";
+import { MergeMenuItems } from "@/components/pull-menus/pull-menus";
 import { PullState } from "@/components/pull-state/pull-state";
+import { PullTools } from "@/components/pull-tools/pull-tools";
+import { QueueEnd, type Ending } from "@/components/queue-end/queue-end";
 import { Shortcuts } from "@/components/shortcuts/shortcuts";
 import { Skeleton } from "@/components/skeleton/skeleton";
 import { SlidingPill } from "@/components/sliding-pill/sliding-pill";
@@ -67,7 +62,7 @@ import { WalkthroughRail, WalkthroughStart } from "@/components/walkthrough/walk
 import { useActiveTime } from "@/hooks/use-active-time/use-active-time";
 import { useAnalysis } from "@/hooks/use-analysis/use-analysis";
 import { useAttempt } from "@/hooks/use-attempt/use-attempt";
-import { ConversationProvider, copyText, useConversation } from "@/hooks/use-conversation/use-conversation";
+import { ConversationProvider, useConversation } from "@/hooks/use-conversation/use-conversation";
 import { useNewChanges } from "@/hooks/use-new-changes/use-new-changes";
 import { useNextInQueue, type Visit } from "@/hooks/use-next-in-queue/use-next-in-queue";
 import { published, usePending } from "@/hooks/use-pending/use-pending";
@@ -203,7 +198,7 @@ function SubmitReview({
   };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button className="h-(--toolbar-item-h) rounded-full px-3.5" />}>
+      <PopoverTrigger render={<Button className="h-(--toolbar-item-h) rounded-full px-3.5 @max-[1000px]:px-2.5" />}>
         <span className="@max-[1000px]:hidden">{t("review.submit")}</span>
         <span className="hidden @max-[1000px]:inline">{t("review.submitShort")}</span>
         {drafts.length > 0 ? (
@@ -306,6 +301,7 @@ export function Review({ target }: { target: Target }) {
   const [wrap, setWrap] = usePersisted("diff-wrap", false, isBoolean);
   const [whitespace, setWhitespace] = usePersisted("diff-whitespace", false, isBoolean);
   const [shortcuts, setShortcuts] = useState(false);
+  const [ending, setEnding] = useState<Ending | null>(null);
   const [viewed, setViewed] = usePersisted<Record<string, string>>(`viewed:${prId}`, {}, isMarks);
   const [tab, setTab] = usePersisted<Tab>(`tab:${prId}`, "overview", isTab);
   const [chapter, setChapter] = usePersisted<number>(`chapter:${prId}`, 0, isIndex);
@@ -330,7 +326,7 @@ export function Review({ target }: { target: Target }) {
         : null,
     [details, prId, number, repo, teams, target.queue],
   );
-  const { next: nextPull, go: goNext, goTo, previous, back: goBack } = useNextInQueue(target.queue, prId, here);
+  const { next: nextPull, isLast, go: goNext, goTo, previous, back: goBack } = useNextInQueue(target.queue, prId, here);
   const stack = useStack(details);
   const upStack = stack && stack.at < stack.pulls.length - 1 ? stack.pulls[stack.at + 1] : null;
   const visitOf = (pull: StackPull): Visit => ({
@@ -354,10 +350,18 @@ export function Review({ target }: { target: Target }) {
   };
   const nextInQueue = async () => {
     if (upStack) return goTo(visitOf(upStack));
-    if (!(await goNext())) say(t("review.queueDone", { queue: queueName || t("review.theQueue") }));
+    if (await goNext()) return;
+    if (target.queue) setEnding("end");
+    else say(t("review.queueDone", { queue: queueLabel }));
   };
   const markDone = async () => {
-    if (!(await goNext(true))) say(t("review.doneQueueDone", { queue: queueLabel }));
+    if (!(await goNext(true))) setEnding("cleared");
+  };
+  const sent = async () => {
+    void bridge.reviewed(prId);
+    say(i18n()("review.reviewSent"));
+    void changed();
+    if (!upStack && (await isLast())) setEnding("cleared");
   };
   const minutesOf = useMemo(() => createEstimator(LINES_PER_HOUR, learned), [learned]);
   const [legacy, setLegacy] = usePersisted<{ head: string; review: AiReview } | null>(
@@ -765,7 +769,7 @@ export function Review({ target }: { target: Target }) {
     jump(at.path, at.line, at.side, at.thread);
   };
   const onReviewKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.defaultPrevented || typing(e.target) || document.querySelector('[aria-modal="true"]')) return;
+    if (e.defaultPrevented || ending || typing(e.target) || document.querySelector('[aria-modal="true"]')) return;
     if (primary(e) && !e.shiftKey && !e.altKey && (e.key === "]" || e.key === "[")) {
       e.preventDefault();
       void (e.key === "]" ? nextInQueue : goBack)();
@@ -1047,7 +1051,7 @@ export function Review({ target }: { target: Target }) {
                   onClick={() => {
                     if (!off) setTab(value);
                   }}
-                  className="flex h-6 cursor-default items-center gap-1.5 rounded-full px-3 text-body text-foreground focus-ring transition-colors duration-(--duration-fast) outline-none hover:not-aria-selected:not-aria-disabled:bg-(--fill-control-hover) aria-disabled:text-muted-foreground"
+                  className="flex h-6 cursor-default items-center gap-1.5 rounded-full px-3 text-body text-foreground focus-ring transition-colors duration-(--duration-fast) outline-none hover:not-aria-selected:not-aria-disabled:bg-(--fill-control-hover) aria-disabled:text-muted-foreground @max-[1000px]:px-2"
                 >
                   {label}
                   <span className="min-w-3.5 text-center text-subheadline text-muted-foreground tabular-nums @max-[1000px]:hidden">
@@ -1319,7 +1323,9 @@ export function Review({ target }: { target: Target }) {
                 {canMerge && details ? (
                   <DropdownMenu open={mergeMenu} onOpenChange={setMergeMenu}>
                     <DropdownMenuTrigger
-                      render={<Button variant="ghost" className={cn(TOOL, "gap-1 @max-[1360px]:px-2")} />}
+                      render={
+                        <Button variant="ghost" className={cn(TOOL, "gap-1 @max-[1360px]:px-2 @max-[1000px]:hidden")} />
+                      }
                     >
                       <GitMerge /> <span className="@max-[1360px]:sr-only">{t("review.merge")}</span>
                       <ChevronDown className="size-3 opacity-70" />
@@ -1337,60 +1343,17 @@ export function Review({ target }: { target: Target }) {
                 ) : null}
               </div>
             ) : null}
-            <DropdownMenu>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className={cn(TOOL_ICON, "bg-fill")}
-                          aria-label={t("review.more")}
-                        />
-                      }
-                    />
-                  }
-                >
-                  <MoreHorizontal />
-                </TooltipTrigger>
-                <TooltipContent>{t("review.more")}</TooltipContent>
-              </Tooltip>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (details) void bridge.openUrl(details.url);
-                  }}
-                >
-                  {t("review.openOnGitHub")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (details)
-                      void copyText(details.url).then(() => {
-                        say(i18n()("review.linkCopied"));
-                      });
-                  }}
-                >
-                  {t("review.copyLink")}
-                </DropdownMenuItem>
-                <PullMenuItems pull={pull} details={details} />
-                <DropdownMenuItem
-                  onClick={() => {
-                    setShortcuts(true);
-                  }}
-                >
-                  {t("diff.shortcuts")}
-                </DropdownMenuItem>
-                {canLeave ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => void leave()}>{t("review.leaveMenu")}</DropdownMenuItem>
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {details ? (
+              <PullTools
+                pull={pull}
+                details={details}
+                className={TOOL_ICON}
+                onCopied={() => {
+                  say(i18n()("review.linkCopied"));
+                }}
+                onLeave={canLeave ? () => void leave() : null}
+              />
+            ) : null}
             {details && isOpen ? (
               <SubmitReview
                 details={details}
@@ -1403,9 +1366,7 @@ export function Review({ target }: { target: Target }) {
                   say(i18n()("review.reviewDiscarded"));
                 }}
                 onSubmitted={() => {
-                  void bridge.reviewed(details.id);
-                  say(i18n()("review.reviewSent"));
-                  void changed();
+                  void sent();
                 }}
               />
             ) : null}
@@ -1511,7 +1472,7 @@ export function Review({ target }: { target: Target }) {
                         ? `#${upStack.number} · ${upStack.title}`
                         : nextPull
                           ? `#${nextPull.pr.number} · ${nextPull.pr.title}`
-                          : t("review.queueDone", { queue: queueName || t("review.theQueue") })}
+                          : t("review.queueDone", { queue: queueLabel })}
                     </span>
                   </TooltipContent>
                 </Tooltip>
@@ -1847,6 +1808,13 @@ export function Review({ target }: { target: Target }) {
         </main>
       </ConversationProvider>
       <Shortcuts open={shortcuts} onOpenChange={setShortcuts} />
+      <QueueEnd
+        ending={ending}
+        queue={queueLabel}
+        onStay={() => {
+          setEnding(null);
+        }}
+      />
     </div>
   );
 }

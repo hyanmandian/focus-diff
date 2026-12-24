@@ -15,7 +15,7 @@ export const settings = {
   "keywords.actions": "Buttons|Steps|Post a comment|Request review|Labels|Open a link|Run a command|Ask me to confirm",
   "keywords.ai": "Coding agent|Model|Effort|Read the whole project|AI review|Review guidelines|Prompts",
   "keywords.general":
-    "Software update|Check for updates|Version|Check GitHub every|Refresh interval|Appearance|Theme|Dark|Light|Language|English|Português|Play a sound with notifications|Notifications|Test notification|Command line|Terminal|CLI",
+    "Software update|Check for updates|Version|Check GitHub every|Refresh interval|Appearance|Theme|Dark|Light|Language|English|Português|Play a sound with notifications|Notifications|Test notification|Command line|Terminal|CLI|Keyboard shortcuts|Keys",
   "keywords.account":
     "Account|GitHub|Sign in|Disconnect|Sign out|Token|Login|Attachments|Upload|Pictures|Videos|github.com",
   search: "Search settings",
@@ -165,6 +165,9 @@ export const settings = {
   installCli: "Install",
   reinstallCli: "Install Again",
   cliInstalledAt: "Installed at {path}",
+  shortcuts: "Keyboard shortcuts",
+  shortcutsHint: "In the review window, {key} shows them too.",
+  showShortcuts: "Show Shortcuts",
   testNotification: "Send a Test Notification",
   testNotificationHint: "None showing? Allow Focus Diff in System Settings › Notifications.",
   versionOut: "Version {version} is out.",

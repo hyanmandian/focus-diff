@@ -68,6 +68,8 @@ export const manage: Dictionary["manage"] = {
   convertToDraft: "Converter em rascunho",
   draftNotice: "Convertido em rascunho",
   close: "Fechar pull request",
+  closeConfirm: "Fechar o pull request #{number}?",
+  closeMessage: "Ele fecha sem merge, para todo mundo. Dá para reabrir depois.",
   closedNotice: "Pull request fechado",
   reopen: "Reabrir pull request",
   reopenedNotice: "Pull request reaberto",

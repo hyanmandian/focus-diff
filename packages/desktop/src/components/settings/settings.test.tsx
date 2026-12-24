@@ -528,6 +528,14 @@ describe("General pane", () => {
     expect(rust.called("test_notification").at(-1)?.args).toEqual({ sound: false });
   });
 
+  it("shows the review window's keyboard shortcuts", async () => {
+    await general();
+    await userEvent.click(within(panel()).getByRole("button", { name: "Show Shortcuts" }));
+    const dialog = screen.getByRole("dialog", { name: "Keyboard Shortcuts" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("changes how often GitHub is checked, the appearance and the language", async () => {
     const rust = await general();
     await userEvent.click(within(panel()).getByRole("combobox", { name: "Refresh interval" }));

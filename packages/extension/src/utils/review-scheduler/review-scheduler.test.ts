@@ -392,7 +392,9 @@ describe("offers", () => {
     await reviewTimeItem.setValue(settings({}, { minutes: 5 }));
     await onReviewAlarm(offerAlarm);
     const options = created[0]![1];
-    expect(options.message.split("\n")[0]).toMatch(/^The one picked takes about \d+ min, \d+ min more than the 5 min/u);
+    expect(options.message?.split("\n")[0]).toMatch(
+      /^The one picked takes about \d+ min, \d+ min more than the 5 min/u,
+    );
   });
 
   it("says when there's nothing to review only with updates held for it, or when asked not to skip", async () => {

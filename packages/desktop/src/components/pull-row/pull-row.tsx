@@ -179,6 +179,8 @@ export const PullRow = memo(function PullRow({
   const status = item.status && item.status !== "MENTIONED" && kinds.length === 0 ? item.status : null;
   const waited = t.since(0, Math.max(waiting, 3_600_000));
   const learned = useLearned();
+  const above = Boolean(stack && stack.index > 0);
+  const last = stack?.index === (stack?.size ?? 0) - 1;
   const minutes = queue.kind === "review" && pr.changedFiles ? pullMinutes(pr, learned) : null;
 
   return (
@@ -189,7 +191,12 @@ export const PullRow = memo(function PullRow({
       data-selecting={selecting || undefined}
       onPointerEnter={() => onHover?.(pr.id)}
       onPointerLeave={() => onHover?.(null)}
-      className="group relative isolate rounded-[8px]"
+      className={cn(
+        "group relative isolate rounded-[8px]",
+        above && "ml-5 rounded-none bg-violet/8",
+        stack?.index === 1 && "rounded-t-[8px]",
+        above && last && "rounded-b-[8px]",
+      )}
     >
       {near ? (
         <>
@@ -234,14 +241,27 @@ export const PullRow = memo(function PullRow({
           "relative flex w-full cursor-default items-start gap-2.5 rounded-[8px] py-2 pr-2.5 pl-3.5 text-left transition-colors duration-100 outline-none group-hover:bg-foreground/6 group-data-pending:bg-primary/8! group-data-picked:bg-primary/15! focus-visible:bg-foreground/8 active:bg-foreground/9",
         )}
       >
-        {stack && stack.index > 0 ? (
-          <span data-rail className="absolute top-0 left-[25px] h-2 w-0.5 bg-foreground/15" aria-hidden />
+        {stack?.index === 1 ? (
+          <span
+            data-rail
+            className="absolute top-0 left-[5px] h-5 w-2.5 rounded-bl-[8px] border-b-2 border-l-2 border-violet/40"
+            aria-hidden
+          />
+        ) : above ? (
+          <span data-rail className="absolute top-0 left-[25px] h-2 w-0.5 bg-violet/40" aria-hidden />
         ) : null}
-        {stack && stack.index < stack.size - 1 ? (
-          <span data-rail className="absolute top-8 bottom-0 left-[25px] w-0.5 bg-foreground/15" aria-hidden />
+        {stack && !last ? (
+          <span data-rail className="absolute top-8 bottom-0 left-[25px] w-0.5 bg-violet/40" aria-hidden />
         ) : null}
         {unread ? (
-          <span data-dot className="absolute top-4 left-1 size-1.5 rounded-full bg-primary" aria-hidden />
+          <span
+            data-dot
+            className={cn(
+              "absolute rounded-full bg-primary",
+              above ? "top-1.5 left-3 z-10 size-2 ring-2 ring-(--panel-raised)" : "top-4 left-1 size-1.5",
+            )}
+            aria-hidden
+          />
         ) : null}
         {unread ? <span className="sr-only">{t("panel.unread")}</span> : null}
         <span className="contents group-hover:[&>*]:invisible group-has-[[data-row]:focus-visible]:[&>*]:invisible group-data-pending:[&>*]:invisible group-data-picked:[&>*]:invisible group-data-selecting:[&>*]:invisible">

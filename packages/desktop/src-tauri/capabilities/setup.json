@@ -8,6 +8,7 @@
   "permissions": [
     "core:window:allow-close",
     "allow-ai-ask",
+    "allow-ai-status",
     "allow-ai-statuses",
     "allow-auth-device-cancel",
     "allow-auth-device-finish",

@@ -29,13 +29,19 @@ function fresh() {
   return import("@/utils/ai-ready/ai-ready");
 }
 
-function mac(statuses: () => unknown, ok = false) {
+function mac(statuses: () => AiStatus[] | Promise<AiStatus[]>, ok = false) {
   const commands: string[] = [];
-  mockCommands((cmd) => {
+  mockCommands(async (cmd, args) => {
     commands.push(cmd);
-    if (cmd === "ai_statuses") return statuses();
+    if (cmd === "ai_status")
+      return (
+        (await statuses()).find((s) => args && "provider" in args && s.provider === args.provider) ?? {
+          ...claude,
+          installed: false,
+        }
+      );
     if (cmd === "confirm") return ok;
-    if (cmd === EMIT_TO) return Promise.reject(new Error("no window"));
+    if (cmd === EMIT_TO) throw new Error("no window");
     return null;
   });
   return commands;
@@ -49,7 +55,7 @@ function later<T>() {
   return { promise, settle };
 }
 
-const looks = (commands: string[]) => commands.filter((c) => c === "ai_statuses").length;
+const looks = (commands: string[]) => commands.filter((c) => c === "ai_status").length;
 
 describe("aiProblem", () => {
   it("is nothing when the chosen AI is installed and signed in", async () => {
@@ -84,16 +90,54 @@ describe("aiProblem", () => {
     expect(looks(commands)).toBe(2);
   });
 
-  it("keeps an answer a minute", async () => {
-    const commands = mac(() => [claude]);
+  it("asks only about the chosen AI, and again when another is chosen", async () => {
+    const asked: unknown[] = [];
+    mockCommands((cmd, args) => {
+      if (cmd === "ai_status" && args && "provider" in args) asked.push(args.provider);
+      return claude;
+    });
+    const { aiProblem } = await fresh();
+    await aiProblem(using("claude"));
+    await aiProblem(using("claude"));
+    await aiProblem(using("codex"));
+    expect(asked).toEqual(["claude", "codex"]);
+  });
+
+  it("keeps a good answer half an hour, and any other a minute", async () => {
+    let ready = false;
+    const commands = mac(() => [{ ...claude, signed_in: ready }]);
     const { aiProblem } = await fresh();
     const now = Date.now();
     const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    const after = async (ms: number) => {
+      clock.mockReturnValue(now + ms);
+      await aiProblem(using("claude"));
+      return looks(commands);
+    };
+    expect(await after(0)).toBe(1);
+    expect(await after(59_000)).toBe(1);
+    ready = true;
+    expect(await after(61_000)).toBe(2);
+    expect(await after(30 * 60_000)).toBe(2);
+    expect(await after(32 * 60_000)).toBe(3);
+  });
+
+  it("lets go of a failed look only while it's still the last one", async () => {
+    const slow = later<AiStatus[]>();
+    let turn = 0;
+    const commands = mac(() =>
+      turn++ === 0
+        ? slow.promise.then(() => {
+            throw new Error("no shell");
+          })
+        : [claude],
+    );
+    const { aiProblem, openAiSettings } = await fresh();
+    const first = aiProblem(using("claude"));
+    await openAiSettings();
     await aiProblem(using("claude"));
-    clock.mockReturnValue(now + 59_000);
-    await aiProblem(using("claude"));
-    expect(looks(commands)).toBe(1);
-    clock.mockReturnValue(now + 61_000);
+    slow.settle([]);
+    await first;
     await aiProblem(using("claude"));
     expect(looks(commands)).toBe(2);
   });

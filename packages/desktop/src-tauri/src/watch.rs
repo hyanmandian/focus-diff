@@ -445,11 +445,13 @@ struct Worker {
 
 impl Worker {
     fn boot(&self) {
+        let persisted = read(config_dir(&self.app).map(|d| d.join("state.json"))).unwrap_or_default();
+        let cache = read::<Cache>(cache_file(&self.app)).filter(|c| c.version == engine::CACHE_VERSION);
         {
             let mut state = self.state.held();
-            state.persisted = read(config_dir(&self.app).map(|d| d.join("state.json"))).unwrap_or_default();
+            state.persisted = persisted;
             state.config = read_config(&self.app);
-            if let Some(cache) = read::<Cache>(cache_file(&self.app)).filter(|c| c.version == engine::CACHE_VERSION) {
+            if let Some(cache) = cache {
                 if !cache.me.is_empty() {
                     state.me = Some(cache.me.clone());
                 }
@@ -519,26 +521,28 @@ impl Worker {
         let auth = self.app.state::<github::Auth>();
         let queues: Vec<&crate::config::Queue> = config.enabled().collect();
         let started = std::time::Instant::now();
+        let before = cache.shape();
         let result = engine::sync(&Github(&auth), &queues, &me, &mut cache, force, full, now());
         if cfg!(any(debug_assertions, feature = "devctl")) {
             let fetched = result.as_ref().map_or_else(|e| e.message.clone(), ToString::to_string);
             eprintln!("[watch] refresh (force {force}, full {full}) in {:?}: {fetched} fetched in full, {} known", started.elapsed(), cache.prs.len());
         }
 
+        if full && result.is_ok() {
+            cache.full_at = now();
+        }
+        let changed = full || before != cache.shape() || !matches!(result, Ok(0));
+        let kept = changed.then(|| cache.clone());
+
         let mut state = self.state.held();
         state.cache = cache;
         match result {
             Ok(_) => {
                 state.backoff = 0;
-                if full {
-                    state.cache.full_at = now();
-                }
                 state.status = Status { phase: "idle", error: None, updated_at: now() };
                 self.apply(&mut state);
-                write(cache_file(&self.app), &serde_json::to_string(&state.cache).unwrap_or_default());
             }
             Err(failure) => {
-                write(cache_file(&self.app), &serde_json::to_string(&state.cache).unwrap_or_default());
                 let message = if failure.status == 401 {
                     tr!("GitHub signed you out", "O GitHub desconectou você")
                 } else if failure.rate_limited() {
@@ -561,6 +565,9 @@ impl Worker {
         }
         drop(state);
         self.publish();
+        if let Some(cache) = kept {
+            write(cache_file(&self.app), &serde_json::to_string(&cache).unwrap_or_default());
+        }
     }
 
     fn apply(&self, state: &mut State) {
@@ -797,7 +804,9 @@ impl Worker {
     }
 
     fn publish(&self) {
+        static IN_ORDER: Mutex<()> = Mutex::new(());
         if self.app.get_webview_window(crate::PANEL).is_some() {
+            let _in_order = IN_ORDER.held();
             let snapshot = self.state.held().snapshot();
             let _ = self.app.emit_to(crate::PANEL, "snapshot", snapshot);
         }

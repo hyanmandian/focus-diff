@@ -12,6 +12,7 @@
     "allow-ai-prepare",
     "allow-ai-saved",
     "allow-ai-saved-mark",
+    "allow-ai-status",
     "allow-ai-statuses",
     "allow-clear-arrival",
     "allow-confirm",

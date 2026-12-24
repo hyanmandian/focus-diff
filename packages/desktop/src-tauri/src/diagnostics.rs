@@ -1,22 +1,168 @@
+use std::collections::VecDeque;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::path::PathBuf;
-use std::sync::{Mutex, OnceLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock, TryLockError};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use regex::Regex;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
 use crate::sync::Locked;
 
 const FILE: &str = "focus-diff.log";
 const OLD: &str = "focus-diff.old.log";
+const ERRORS: &str = if cfg!(debug_assertions) { "errors-dev.json" } else { "errors.json" };
+const RUNNING: &str = if cfg!(debug_assertions) { "running-dev" } else { "running" };
+const MOST_ERRORS: usize = 200;
+const MOST_STEPS: usize = 30;
+const SAVE_EVERY: Duration = Duration::from_secs(5);
 const LARGEST: u64 = 512 * 1024;
 const LONGEST: usize = 4000;
 const ISSUES: &str = "https://github.com/hyanmandian/focus-diff/issues/new";
 
 static PATH: OnceLock<PathBuf> = OnceLock::new();
 static WRITING: Mutex<()> = Mutex::new(());
+static STEPS: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
+static BOOK: Mutex<Option<Book>> = Mutex::new(None);
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Problem {
+    id: String,
+    kind: String,
+    window: String,
+    message: String,
+    stack: String,
+    count: u64,
+    first_at: String,
+    last_at: String,
+    versions: Vec<String>,
+    system: String,
+    steps: Vec<String>,
+}
+
+struct Book {
+    file: PathBuf,
+    version: String,
+    problems: Vec<Problem>,
+    saved: Option<Instant>,
+}
+
+pub struct Seen<'a> {
+    pub kind: &'a str,
+    pub window: &'a str,
+    pub message: &'a str,
+    pub stack: &'a str,
+}
+
+fn fingerprint(kind: &str, window: &str, message: &str, stack: &str) -> String {
+    static NUMBER: OnceLock<Regex> = OnceLock::new();
+    let top = stack.split(" ⏎ ").map(str::trim).find(|line| !line.is_empty()).unwrap_or_default();
+    let whole = format!("{kind}|{window}|{message}|{top}");
+    crate::disk::name(&pattern(&NUMBER, r"\d+").replace_all(&whole, "N"))
+}
+
+impl Book {
+    fn open(file: PathBuf, version: String) -> Book {
+        let problems = fs::read_to_string(&file).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default();
+        Book { file, version, problems, saved: None }
+    }
+
+    fn add(&mut self, seen: &Seen, steps: Vec<String>, at: &str) {
+        let home = home();
+        let message = clean(seen.message, home.as_deref());
+        let stack = clean(seen.stack, home.as_deref());
+        let window = seen.window.trim_end_matches(|c: char| c.is_ascii_digit()).trim_end_matches('-').to_string();
+        let id = fingerprint(seen.kind, &window, &message, &stack);
+        let mut problem = self.problems.iter().position(|p| p.id == id).map_or_else(
+            || Problem { id, kind: seen.kind.into(), window, message: String::new(), stack: String::new(), count: 0, first_at: at.into(), last_at: String::new(), versions: vec![], system: String::new(), steps: vec![] },
+            |at| self.problems.remove(at),
+        );
+        problem.count += 1;
+        problem.message = message;
+        problem.stack = stack;
+        problem.last_at = at.into();
+        problem.system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
+        problem.steps = steps;
+        if !problem.versions.contains(&self.version) {
+            problem.versions.push(self.version.clone());
+        }
+        let often = problem.count > 3;
+        self.problems.insert(0, problem);
+        self.problems.truncate(MOST_ERRORS);
+        if !often || self.saved.is_none_or(|saved| saved.elapsed() >= SAVE_EVERY) {
+            self.save();
+        }
+    }
+
+    fn save(&mut self) {
+        self.saved = Some(Instant::now());
+        let _ = crate::disk::write(&self.file, serde_json::to_string_pretty(&self.problems).unwrap_or_default());
+    }
+}
+
+fn free<T>(lock: &Mutex<T>) -> Option<std::sync::MutexGuard<'_, T>> {
+    match lock.try_lock() {
+        Ok(held) => Some(held),
+        Err(TryLockError::Poisoned(held)) => Some(held.into_inner()),
+        Err(TryLockError::WouldBlock) => None,
+    }
+}
+
+fn steps() -> Vec<String> {
+    free(&STEPS).map(|steps| steps.iter().cloned().collect()).unwrap_or_default()
+}
+
+pub fn problem(seen: &Seen) {
+    let before = steps();
+    write(seen.window, &format!("{}: {}{}", seen.kind, seen.message, if seen.stack.is_empty() { String::new() } else { format!("\n{}", seen.stack) }));
+    if let Some(book) = BOOK.held().as_mut() {
+        book.add(seen, before, &now());
+    }
+}
+
+fn panicked(message: &str, stack: &str) {
+    let seen = Seen { kind: "panic", window: "app", message, stack };
+    let before = steps();
+    write("panic", message);
+    if let Some(mut book) = free(&BOOK)
+        && let Some(book) = book.as_mut()
+    {
+        book.add(&seen, before, &now());
+        book.save();
+    }
+}
+
+fn last_lines(log: &Path) -> Vec<String> {
+    let text = fs::read(log).map(|bytes| String::from_utf8_lossy(&bytes).into_owned()).unwrap_or_default();
+    let lines: Vec<&str> = text.lines().collect();
+    lines[lines.len().saturating_sub(MOST_STEPS)..].iter().map(|line| (*line).to_string()).collect()
+}
+
+fn died_before(marker: &Path, log: &Path, book: &mut Book) {
+    if let Ok(started) = fs::read_to_string(marker) {
+        let seen = Seen { kind: "stopped", window: "app", message: "Focus Diff stopped without quitting: a crash, a force quit or the computer turning off", stack: "" };
+        let mut steps = last_lines(log);
+        steps.push(format!("it had started at {}", started.trim()));
+        book.add(&seen, steps, &now());
+    }
+    let _ = fs::write(marker, now());
+}
+
+pub fn stop() {
+    if let Some(book) = BOOK.held().as_mut() {
+        book.save();
+    }
+    if let Some(dir) = PATH.get().and_then(|path| path.parent()) {
+        let _ = fs::remove_file(dir.join(RUNNING));
+    }
+}
+
+fn now() -> String {
+    stamp(SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()))
+}
 
 pub fn start(app: &AppHandle) {
     let Ok(dir) = app.path().app_log_dir() else { return };
@@ -24,15 +170,15 @@ pub fn start(app: &AppHandle) {
         return;
     }
     let path = dir.join(FILE);
-    if fs::metadata(&path).is_ok_and(|m| m.len() > LARGEST) {
-        let _ = fs::rename(&path, dir.join(OLD));
-    }
+    let mut book = Book::open(dir.join(ERRORS), app.package_info().version.to_string());
+    died_before(&dir.join(RUNNING), &path, &mut book);
+    *BOOK.held() = Some(book);
     let _ = PATH.set(path);
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let at = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
         let said = info.payload().downcast_ref::<&str>().map(|s| (*s).to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
-        write("panic", &format!("at {at}: {said}"));
+        panicked(&format!("at {at}: {said}"), &std::backtrace::Backtrace::force_capture().to_string());
         previous(info);
     }));
     write("start", &about(app));
@@ -47,11 +193,22 @@ pub fn write(source: &str, message: &str) {
         eprintln!("[{source}] {message}");
     }
     let Some(path) = PATH.get() else { return };
-    let seconds = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let line = format!("{} [{source}] {}\n", stamp(seconds), clean(message, home().as_deref()));
+    let line = format!("{} [{source}] {}\n", now(), clean(message, home().as_deref()));
+    if let Some(mut steps) = free(&STEPS) {
+        steps.push_back(line.trim_end().chars().take(300).collect());
+        let extra = steps.len().saturating_sub(MOST_STEPS);
+        steps.drain(..extra);
+    }
     let _writing = WRITING.held();
+    rotate(path);
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = file.write_all(line.as_bytes());
+    }
+}
+
+fn rotate(path: &Path) {
+    if fs::metadata(path).is_ok_and(|m| m.len() > LARGEST) {
+        let _ = fs::rename(path, path.with_file_name(OLD));
     }
 }
 
@@ -172,6 +329,71 @@ mod tests {
         assert_eq!(stamp(0), "1970-01-01 00:00:00Z");
         assert_eq!(stamp(1_700_000_000), "2023-11-14 22:13:20Z");
         assert_eq!(stamp(951_782_400), "2000-02-29 00:00:00Z");
+    }
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("fd-errors-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn the_same_error_is_counted_not_repeated() {
+        let dir = folder("count");
+        let mut book = Book::open(dir.join(ERRORS), "1.0.0".into());
+        let seen = |message| Seen { kind: "error", window: "review-12", message, stack: "at a.js:3" };
+        book.add(&seen("row 7 of acme/secret failed"), vec!["one".into()], "t1");
+        book.add(&seen("something else"), vec![], "t2");
+        let mut book = Book::open(dir.join(ERRORS), "1.1.0".into());
+        book.add(&Seen { window: "review-3", ..seen("row 9 of acme/secret failed") }, vec!["two".into()], "t3");
+        assert_eq!(book.problems.len(), 2);
+        let first = &book.problems[0];
+        assert_eq!((first.count, first.first_at.as_str(), first.last_at.as_str(), first.window.as_str()), (2, "t1", "t3", "review"));
+        assert_eq!((first.message.as_str(), first.versions.join(" "), first.steps.join(" ")), ("row 9 of …/… failed", "1.0.0 1.1.0".into(), "two".into()));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn keeps_a_bounded_number_and_survives_a_broken_file() {
+        let dir = folder("bound");
+        fs::write(dir.join(ERRORS), "{half").unwrap();
+        let mut book = Book::open(dir.join(ERRORS), "1.0.0".into());
+        for n in 0..MOST_ERRORS + 5 {
+            let message = "x".repeat(n + 1);
+            book.add(&Seen { kind: "error", window: "panel", message: &message, stack: "" }, vec![], "t");
+        }
+        assert_eq!(book.problems.len(), MOST_ERRORS);
+        assert_eq!(Book::open(dir.join(ERRORS), String::new()).problems, book.problems);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_full_log_makes_way_while_running() {
+        let dir = folder("rotate");
+        let log = dir.join(FILE);
+        fs::write(&log, "short").unwrap();
+        rotate(&log);
+        assert!(log.exists());
+        fs::write(&log, "x".repeat(usize::try_from(LARGEST).unwrap() + 1)).unwrap();
+        rotate(&log);
+        assert!(!log.exists() && dir.join(OLD).exists());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_run_that_never_quit_is_told_with_its_last_steps() {
+        let dir = folder("stopped");
+        let (marker, log) = (dir.join(RUNNING), dir.join(FILE));
+        let mut book = Book::open(dir.join(ERRORS), "1.0.0".into());
+        died_before(&marker, &log, &mut book);
+        assert!(book.problems.is_empty(), "a first run has nothing before it");
+        fs::write(&log, (0..50).map(|n| format!("line {n}")).collect::<Vec<_>>().join("\n")).unwrap();
+        died_before(&marker, &log, &mut book);
+        assert_eq!(book.problems[0].kind, "stopped");
+        assert_eq!(book.problems[0].steps.len(), MOST_STEPS + 1);
+        assert_eq!(book.problems[0].steps[MOST_STEPS - 1], "line 49");
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

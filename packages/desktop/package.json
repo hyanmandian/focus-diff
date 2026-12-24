@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vp build",
     "preview": "vp preview",
     "tauri": "tauri",
+    "errors": "node scripts/errors.ts",
     "notices": "node scripts/notices.ts",
     "fmt": "vp fmt",
     "lint": "vp lint",

@@ -43,6 +43,7 @@ pub fn offered(app: &AppHandle) -> Option<String> {
 pub async fn install(app: &AppHandle) -> Result<(), String> {
     let update = app.state::<Pending>().0.held().take().ok_or_else(|| tr!("No update to install", "Não há atualização para instalar"))?;
     update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+    crate::diagnostics::stop();
     app.restart();
 }
 

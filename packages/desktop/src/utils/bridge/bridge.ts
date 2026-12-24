@@ -207,6 +207,7 @@ export const bridge = {
   openSettings: () => invoke<void>("open_settings"),
   openSetup: () => invoke<void>("open_setup"),
   openPanel: () => invoke<void>("open_panel"),
+  showLogs: () => invoke<void>("show_logs"),
   reportProblem: () => invoke<void>("report_problem"),
   takeLink: () => invoke<string | null>("take_link"),
   installCli: () => invoke<string>("install_cli"),

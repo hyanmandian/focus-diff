@@ -16,7 +16,8 @@
     "allow-auth-status",
     "allow-github",
     "allow-job-log",
-    "allow-log",
+    "allow-report-error",
+    "allow-show-logs",
     "allow-open-url",
     "allow-read-file",
     "allow-write-file"

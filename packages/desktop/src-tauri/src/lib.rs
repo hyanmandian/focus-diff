@@ -43,6 +43,8 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::Duration;
+#[cfg(target_os = "macos")]
+use std::time::Instant;
 
 use serde::Serialize;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -757,6 +759,7 @@ pub(crate) fn show_review(app: AppHandle, id: String, repo: String, number: u64,
     if let Some(window) = existing.and_then(|label| app.get_webview_window(&label)) {
         return bring_back(&app, &window);
     }
+    diagnostics::write("review", "opened a pull request");
     let target = ReviewTarget { id: id.clone(), repo: repo.clone(), number, teams: teams.clone(), queue: queue.clone() };
     let spare = {
         let mut spare = reviews.spare.held();
@@ -934,9 +937,28 @@ fn hide_panel(app: AppHandle) {
     hide(&app);
 }
 
+#[tauri::command(async)]
+fn report_error(window: tauri::Window, kind: &str, message: &str, stack: &str) {
+    let kind = if matches!(kind, "error" | "rejection" | "render" | "console") { kind } else { "error" };
+    diagnostics::problem(&diagnostics::Seen { kind, window: window.label(), message, stack });
+}
+
+#[cfg(target_os = "macos")]
+fn page_died(webview: &tauri::Webview) {
+    const MOST: usize = 3;
+    static DEATHS: Mutex<Vec<Instant>> = Mutex::new(Vec::new());
+    diagnostics::problem(&diagnostics::Seen { kind: "page", window: webview.label(), message: "macOS ended this window's page, often for using too much memory", stack: "" });
+    let mut deaths = DEATHS.held();
+    deaths.retain(|at| at.elapsed() < Duration::from_mins(1));
+    if deaths.len() < MOST {
+        deaths.push(Instant::now());
+        let _ = webview.reload();
+    }
+}
+
 #[tauri::command]
-fn log(window: tauri::Window, message: String) {
-    diagnostics::write(window.label(), &message);
+fn show_logs(app: AppHandle) {
+    diagnostics::show_logs(&app);
 }
 
 #[tauri::command]
@@ -1278,6 +1300,8 @@ pub fn run() {
             show_panel(app);
         }))
         .plugin(tauri_plugin_notification::init());
+    #[cfg(target_os = "macos")]
+    let builder = builder.on_web_content_process_terminate(page_died);
     builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -1358,7 +1382,8 @@ pub fn run() {
             open_review,
             switch_review,
             hide_panel,
-            log,
+            report_error,
+            show_logs,
             report_problem,
             quit,
             menu::confirm,
@@ -1443,6 +1468,7 @@ pub fn run() {
                 let label = window.label().to_string();
                 menu::forget(app, &label);
                 ai::close(&label);
+                diagnostics::write(&label, "closed");
                 let reviews = app.state::<Reviews>();
                 reviews.open.held().retain(|_, l| *l != label);
                 reviews.ready.held().remove(&label);
@@ -1455,6 +1481,9 @@ pub fn run() {
         .run(|app, event| {
             if let tauri::RunEvent::ExitRequested { code: None, api, .. } = &event {
                 api.prevent_exit();
+            }
+            if let tauri::RunEvent::Exit = &event {
+                diagnostics::stop();
             }
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { .. } = &event {

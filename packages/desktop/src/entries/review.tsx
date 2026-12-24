@@ -2,14 +2,12 @@ import { WorkerPoolContext } from "@pierre/diffs/react";
 import { getOrCreateWorkerPoolSingleton } from "@pierre/diffs/worker";
 // oxlint-disable-next-line import/default -- Vite makes the default export of a `?worker` import, which the rule can't see
 import DiffsWorker from "@pierre/diffs/worker/worker.js?worker";
-import { StrictMode } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
 
 import { Review, type Target } from "@/components/review/review";
-import { TooltipProvider } from "@/components/tooltip/tooltip";
 import { Viewer } from "@/components/viewer/viewer";
 import { boot } from "@/entries/boot";
+import { mount } from "@/entries/mount";
 import { takeDirection } from "@/hooks/use-next-in-queue/use-next-in-queue";
 import { platform } from "@/utils/platform/platform";
 
@@ -27,17 +25,14 @@ const HIGHLIGHTER = {
 };
 const pool = getOrCreateWorkerPoolSingleton({ poolOptions: POOL, highlighterOptions: HIGHLIGHTER });
 
-const root = createRoot(document.querySelector("#root")!);
+const render = mount();
 const show = (target: Target) => {
-  root.render(
-    <StrictMode>
-      <WorkerPoolContext value={pool}>
-        <TooltipProvider>
-          <Review key={target.id} target={target} />
-          <Viewer />
-        </TooltipProvider>
-      </WorkerPoolContext>
-    </StrictMode>,
+  render(
+    <WorkerPoolContext value={pool}>
+      <Review key={target.id} target={target} />
+      <Viewer />
+    </WorkerPoolContext>,
+    target.id,
   );
 };
 

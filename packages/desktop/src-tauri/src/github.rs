@@ -2,7 +2,7 @@ use std::collections::{HashMap, VecDeque};
 use std::io::Read;
 use std::process::Command;
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 use serde_json::Value;
@@ -22,6 +22,86 @@ pub struct Auth {
     login: Mutex<Option<String>>,
     etags: Mutex<Etags>,
     recent: Mutex<Recent>,
+    pauses: Mutex<Pauses>,
+    writing: Mutex<()>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Spent {
+    Graphql,
+    Rest,
+    Everything,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Limit {
+    wait: Duration,
+    spent: Spent,
+}
+
+#[derive(Default)]
+struct Pauses {
+    graphql: Option<Instant>,
+    rest: Option<Instant>,
+}
+
+impl Pauses {
+    fn add(&mut self, limit: Limit) {
+        let until = Some(Instant::now() + limit.wait);
+        if limit.spent != Spent::Rest {
+            self.graphql = self.graphql.max(until);
+        }
+        if limit.spent != Spent::Graphql {
+            self.rest = self.rest.max(until);
+        }
+    }
+
+    fn left(&self, path: &str) -> Option<Duration> {
+        let until = if path == "/graphql" { self.graphql } else { self.rest };
+        until.and_then(|until| until.checked_duration_since(Instant::now())).filter(|left| !left.is_zero())
+    }
+}
+
+const UNSAID_WAIT: Duration = Duration::from_secs(60);
+const LONGEST_PAUSE: Duration = Duration::from_secs(3600);
+const WORTH_WAITING: Duration = Duration::from_secs(10);
+
+fn says_limited(message: &str) -> bool {
+    let message = message.to_lowercase();
+    ["rate limit", "too quickly", "abuse detection"].iter().any(|said| message.contains(said))
+}
+
+fn limit_of(path: &str, status: u16, text: &str, header: impl Fn(&str) -> Option<String>, now: u64) -> Option<Limit> {
+    let number = |name: &str| header(name).and_then(|v| v.trim().parse::<u64>().ok());
+    let retry_after = number("retry-after");
+    let used_up = number("x-ratelimit-remaining") == Some(0);
+    let limited = match status {
+        429 => true,
+        403 => retry_after.is_some() || used_up || serde_json::from_str::<Value>(text).is_ok_and(|v| v["message"].as_str().is_some_and(says_limited)),
+        200 if path == "/graphql" && (text.contains("RATE_LIMIT") || says_limited(text)) => serde_json::from_str::<Value>(text).is_ok_and(|v| {
+            v["errors"].as_array().is_some_and(|errors| {
+                errors.iter().any(|e| e["type"].as_str().is_some_and(|t| t.starts_with("RATE_LIMIT")) || e["message"].as_str().is_some_and(says_limited))
+            })
+        }),
+        _ => false,
+    };
+    if !limited {
+        return None;
+    }
+    let reset = number("x-ratelimit-reset").filter(|_| used_up).map(|at| at.saturating_sub(now));
+    let wait = retry_after.or(reset).map_or(UNSAID_WAIT, Duration::from_secs).clamp(Duration::from_secs(1), LONGEST_PAUSE);
+    let spent = match (retry_after, reset) {
+        (None, Some(_)) if path == "/graphql" => Spent::Graphql,
+        (None, Some(_)) => Spent::Rest,
+        _ => Spent::Everything,
+    };
+    Some(Limit { wait, spent })
+}
+
+fn limited(left: Duration) -> (u16, String) {
+    let minutes = left.as_secs().div_ceil(60).max(1);
+    let message = tr!("GitHub's request limit was reached. It frees up in about {minutes} min.", "O limite de pedidos do GitHub acabou. Ele volta em cerca de {minutes} min.");
+    (429, serde_json::json!({ "message": message }).to_string())
 }
 
 #[derive(Default)]
@@ -203,6 +283,7 @@ impl Auth {
         *self.token.held() = None;
         *self.login.held() = None;
         *self.etags.held() = Etags::default();
+        *self.pauses.held() = Pauses::default();
         self.recent.held().clear();
     }
 
@@ -254,8 +335,7 @@ impl Auth {
         if token.is_empty() || token.chars().any(char::is_whitespace) {
             return Err(tr!("That doesn't look like a token", "Isso não parece um token"));
         }
-        let (status, _, _) = call(token, "GET", "/user", None, None, None)?;
-        if status != 200 {
+        if call(token, "GET", "/user", None, None, None)?.status != 200 {
             return Err(tr!("GitHub didn't accept that token", "O GitHub não aceitou esse token"));
         }
         keychain()?.set_password(token).map_err(|e| e.to_string())?;
@@ -277,8 +357,16 @@ impl Auth {
         }
         let read = method == "GET" || (method == "POST" && ((path == "/graphql" && is_query(body)) || path == "/markdown"));
         if !read {
+            let _one_at_a_time = self.writing.held();
             self.recent.held().clear();
-            return self.request(method, path, body, accept);
+            let sent = self.request(method, path, body, accept)?;
+            return match self.pause_left(path) {
+                Some(left) if sent.0 == 429 && left <= WORTH_WAITING => {
+                    std::thread::sleep(left);
+                    self.request(method, path, body, accept)
+                }
+                _ => Ok(sent),
+            };
         }
         let key = format!("{method} {path} {} {}", accept.unwrap_or(""), body.unwrap_or(""));
         if let Some(hit) = self.recent.held().get(&key) {
@@ -291,7 +379,14 @@ impl Auth {
         Ok((status, text))
     }
 
+    pub fn pause_left(&self, path: &str) -> Option<Duration> {
+        self.pauses.held().left(path)
+    }
+
     pub fn request(&self, method: &str, path: &str, body: Option<&str>, accept: Option<&str>) -> Result<(u16, String), String> {
+        if let Some(left) = self.pause_left(path) {
+            return Ok(limited(left));
+        }
         self.with_token(|token| self.call_tagged(token, method, path, body, accept))
     }
 
@@ -316,19 +411,27 @@ impl Auth {
 
     fn call_tagged(&self, token: &str, method: &str, path: &str, body: Option<&str>, accept: Option<&str>) -> Result<(u16, String), String> {
         if method != "GET" {
-            return call(token, method, path, body, accept, None).map(|(status, text, _)| (status, text));
+            return Ok(self.heed(path, call(token, method, path, body, accept, None)?));
         }
         let key = format!("{}\n{path}", accept.unwrap_or(""));
         let known = self.etags.held().get(&key).cloned();
-        let (status, text, etag) = call(token, method, path, None, accept, known.as_ref().map(|(etag, _)| etag.as_str()))?;
-        if status == 304
+        let mut reply = call(token, method, path, None, accept, known.as_ref().map(|(etag, _)| etag.as_str()))?;
+        if reply.status == 304
             && let Some((_, body)) = known {
                 return Ok((200, body));
             }
-        if let (200, Some(etag)) = (status, etag) {
-            self.etags.held().put(key, etag, text.clone());
+        if let (200, Some(etag)) = (reply.status, reply.etag.take()) {
+            self.etags.held().put(key, etag, reply.text.clone());
         }
-        Ok((status, text))
+        Ok(self.heed(path, reply))
+    }
+
+    fn heed(&self, path: &str, reply: Reply) -> (u16, String) {
+        let Some(limit) = reply.limit else { return (reply.status, reply.text) };
+        self.pauses.held().add(limit);
+        let what = if path == "/graphql" { "GraphQL" } else { "REST" };
+        crate::diagnostics::write("github", &format!("{what} limit reached (status {}): pausing {:?} for {}s", reply.status, limit.spent, limit.wait.as_secs()));
+        limited(limit.wait)
     }
 }
 
@@ -366,7 +469,14 @@ fn unreachable(e: ureq::Error) -> String {
     tr!("Couldn't reach GitHub: {e}", "Não foi possível falar com o GitHub: {e}")
 }
 
-fn call(token: &str, method: &str, path: &str, body: Option<&str>, accept: Option<&str>, if_none_match: Option<&str>) -> Result<(u16, String, Option<String>), String> {
+struct Reply {
+    status: u16,
+    text: String,
+    etag: Option<String>,
+    limit: Option<Limit>,
+}
+
+fn call(token: &str, method: &str, path: &str, body: Option<&str>, accept: Option<&str>, if_none_match: Option<&str>) -> Result<Reply, String> {
     let url = api_url(path)?;
     let accept = accept.unwrap_or("application/vnd.github+json");
     let agent = agent();
@@ -392,7 +502,8 @@ fn call(token: &str, method: &str, path: &str, body: Option<&str>, accept: Optio
     }
     .map_err(unreachable)?;
     let status = response.status().as_u16();
-    let etag = response.headers().get("etag").and_then(|v| v.to_str().ok()).map(String::from);
+    let headers = response.headers().clone();
+    let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).map(String::from);
     let mut text = String::new();
     response
         .into_body()
@@ -400,7 +511,9 @@ fn call(token: &str, method: &str, path: &str, body: Option<&str>, accept: Optio
         .take(64 * 1024 * 1024)
         .read_to_string(&mut text)
         .map_err(|e| e.to_string())?;
-    Ok((status, text, etag))
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or_default();
+    let limit = limit_of(path, status, &text, header, now);
+    Ok(Reply { status, text, etag: header("etag"), limit })
 }
 
 fn call_bytes(token: &str, path: &str, accept: &str, largest: usize) -> Result<(u16, Vec<u8>), String> {
@@ -505,6 +618,42 @@ mod tests {
         assert!(!device_cancelled(this, Duration::from_millis(10)));
         device_cancel();
         assert!(device_cancelled(this, Duration::from_secs(5)));
+    }
+
+    fn limit(path: &str, status: u16, text: &str, headers: &[(&str, &str)]) -> Option<Limit> {
+        limit_of(path, status, text, |name| headers.iter().find(|(n, _)| *n == name).map(|(_, v)| (*v).to_string()), 1_000)
+    }
+
+    #[test]
+    fn graphql_says_its_limit_with_a_200() {
+        let said = r#"{"errors":[{"type":"RATE_LIMITED","message":"API rate limit exceeded for user ID 1."}]}"#;
+        let used_up = [("x-ratelimit-remaining", "0"), ("x-ratelimit-reset", "1300")];
+        assert_eq!(limit("/graphql", 200, said, &used_up), Some(Limit { wait: Duration::from_secs(300), spent: Spent::Graphql }));
+        assert_eq!(limit("/graphql", 200, r#"{"data":null,"errors":[{"message":"was submitted too quickly"}]}"#, &[]), Some(Limit { wait: UNSAID_WAIT, spent: Spent::Everything }));
+        let quoted = r#"{"data":{"node":{"body":"we got RATE_LIMITED, a rate limit"}}}"#;
+        assert_eq!(limit("/graphql", 200, quoted, &used_up), None, "a comment about limits isn't one");
+    }
+
+    #[test]
+    fn rest_limits_wait_for_as_long_as_github_says() {
+        assert_eq!(limit("/repos/a/b", 403, "{}", &[("retry-after", "7")]), Some(Limit { wait: Duration::from_secs(7), spent: Spent::Everything }));
+        assert_eq!(limit("/repos/a/b", 403, "{}", &[("x-ratelimit-remaining", "0"), ("x-ratelimit-reset", "9999999")]), Some(Limit { wait: LONGEST_PAUSE, spent: Spent::Rest }));
+        assert_eq!(limit("/repos/a/b", 403, r#"{"message":"You have exceeded a secondary rate limit"}"#, &[]), Some(Limit { wait: UNSAID_WAIT, spent: Spent::Everything }));
+        assert_eq!(limit("/repos/a/b", 429, "", &[]).map(|l| l.wait), Some(UNSAID_WAIT));
+        assert_eq!(limit("/repos/a/b", 403, r#"{"message":"Resource not accessible"}"#, &[("x-ratelimit-remaining", "12")]), None);
+    }
+
+    #[test]
+    fn a_pause_stops_only_what_ran_out_and_answers_without_asking_github() {
+        let auth = Auth { token: Mutex::new(Some("t".into())), ..Auth::default() };
+        auth.pauses.held().add(Limit { wait: Duration::from_secs(90), spent: Spent::Graphql });
+        assert!(auth.pause_left("/repos/a/b").is_none());
+        let (status, body) = crate::i18n::in_locale(crate::i18n::Locale::En, || auth.request("POST", "/graphql", Some("{}"), None)).unwrap();
+        assert_eq!(status, 429);
+        assert!(body.contains("in about 2 min"), "{body}");
+        auth.pauses.held().add(Limit { wait: Duration::from_secs(1), spent: Spent::Everything });
+        assert!(auth.pause_left("/repos/a/b").is_some());
+        assert!(auth.pause_left("/graphql").is_some_and(|left| left > Duration::from_secs(60)), "a shorter pause doesn't cut a longer one");
     }
 
     #[test]

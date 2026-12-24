@@ -228,10 +228,10 @@ describe("loading conversations", () => {
     expect(sentJson(asked[0])).toMatchObject({ variables: { owner: "acme", name: "app", number: 7, after: null } });
   });
 
-  it("stops after ten pages", async () => {
+  it("stops after twenty pages", async () => {
     const asked = github(() => threadsPage([], { hasNextPage: true, endCursor: "next" }));
     expect(await loadThreads(ref)).toEqual([]);
-    expect(asked).toHaveLength(10);
+    expect(asked).toHaveLength(20);
   });
 });
 

@@ -355,10 +355,10 @@ fn graphql(auth: &github::Auth, query: &str, variables: Value) -> Result<Value, 
             }
         }
         Err(e) => Err(Sent::Later(e)),
-        Ok((status, _)) if status == 401 || status == 403 || status == 429 || status >= 500 => Err(Sent::Later(tr!("GitHub returned {status}", "O GitHub respondeu {status}"))),
         Ok((status, text)) => {
             let reply: Value = serde_json::from_str(&text).unwrap_or_default();
-            Err(Sent::Refused(reply["message"].as_str().map_or_else(|| tr!("GitHub returned {status}", "O GitHub respondeu {status}"), String::from)))
+            let why = reply["message"].as_str().map_or_else(|| tr!("GitHub returned {status}", "O GitHub respondeu {status}"), String::from);
+            Err(if matches!(status, 401 | 403 | 429) || status >= 500 { Sent::Later(why) } else { Sent::Refused(why) })
         }
     }
 }

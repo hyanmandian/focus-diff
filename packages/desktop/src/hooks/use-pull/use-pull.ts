@@ -144,7 +144,7 @@ export function usePull({ prId, ref, details, setDetails, threads, say, reloadAl
       .toReversed()
       .flatMap((p) => p.nodes)
       .filter((n) => !seen.has(n.id) && Boolean(seen.add(n.id)));
-    return mapTimeline(nodes).toReversed();
+    return mapTimeline(nodes);
   }, [pages]);
 
   const unresolved = threads.filter((t) => !t.resolved).length;

@@ -261,7 +261,7 @@ export const review: Dictionary["review"] = {
   "reaction.ROCKET": "Foguete",
   "reaction.EYES": "Olhos",
   showMoreReplies: { one: "Mostrar mais {count} resposta", other: "Mostrar mais {count} respostas" },
-  showOlder: { one: "Mostrar {count} anterior", other: "Mostrar {count} anteriores" },
+  jumpToLatest: "Ir para o mais recente",
   addToReviewShort: "Adicionar à revisão",
   pendingReply: "Resposta pendente · vai com a sua revisão",
   pendingOnFile: "Pendente, no arquivo · vai com a sua revisão",

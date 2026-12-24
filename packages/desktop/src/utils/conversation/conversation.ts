@@ -57,6 +57,7 @@ type RawItem =
       id: string;
       author: Entry["author"];
       state: string;
+      submittedAt: string | null;
       comments: Page<RawReviewComment>;
     } & RawSaid);
 
@@ -111,7 +112,7 @@ export async function loadConversation(d: PullRef): Promise<Conversation> {
           timelineItems(first: 100, after: $after, itemTypes: [ISSUE_COMMENT, PULL_REQUEST_REVIEW]) { pageInfo { hasNextPage endCursor } nodes {
             __typename
             ... on IssueComment { id author { ${AUTHOR} } ${SAID} }
-            ... on PullRequestReview { id author { ${AUTHOR} } state ${SAID} ${REVIEW_COMMENTS} }
+            ... on PullRequestReview { id author { ${AUTHOR} } state submittedAt ${SAID} ${REVIEW_COMMENTS} }
           } }
         } }
       }`,
@@ -149,7 +150,7 @@ export async function loadConversation(d: PullRef): Promise<Conversation> {
           author: node.author,
           state: node.state,
           html: node.bodyHTML,
-          at: node.createdAt,
+          at: node.submittedAt ?? node.createdAt,
           url: node.url,
           comments,
           ...said(node),
@@ -162,7 +163,7 @@ export async function loadConversation(d: PullRef): Promise<Conversation> {
     after = pr.timelineItems.pageInfo.endCursor;
   }
   await Promise.all(longer);
-  return { ...head!, entries: entries.toReversed() };
+  return { ...head!, entries };
 }
 
 async function moreReviewComments(review: string, after: string) {
@@ -181,7 +182,7 @@ async function moreReviewComments(review: string, after: string) {
   return all;
 }
 
-const keptId = (prId: string) => `${prId}-conversation`;
+const keptId = (prId: string) => `${prId}-conversation-in-order`;
 
 export async function readKeptConversation(prId: string): Promise<Conversation | null> {
   try {

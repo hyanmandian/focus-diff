@@ -529,13 +529,18 @@ describe("the conversation", () => {
     expect(within(box()).getByRole<HTMLInputElement>("textbox", { name: "Draft" }).value).toBe("So far");
   });
 
-  it("shows the newest first and older ones a page at a time", async () => {
-    const entries = Array.from({ length: 31 }, (_, i) => comment(`C${i}`, i));
+  it("shows the oldest first, as GitHub does, mounting only what's near in a long one", async () => {
+    const entries = Array.from({ length: 300 }, (_, i) => comment(`C${i}`, 300 - i));
     show({ conversation: conversation(entries) });
-    const user = userEvent.setup();
-    expect(screen.getAllByRole("article")).toHaveLength(30);
-    await user.click(screen.getByRole("button", { name: "Show 1 older" }));
-    expect(screen.getAllByRole("article")).toHaveLength(31);
+    const said = screen.getAllByRole("article");
+    expect(said).toHaveLength(12);
+    expect(said[0]?.textContent).toContain("Said C0");
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 50_000, 10, 10));
+    await userEvent.click(screen.getByRole("button", { name: "Jump to Latest" }));
+    expect(scrolled).toHaveBeenLastCalledWith({ behavior: "auto", block: "center" });
+    expect(scrolled.mock.contexts.at(-1)).toBe(document.querySelector('[data-row="C299"]'));
+    await userEvent.click(screen.getByRole("button", { name: "Jump to Latest" }));
+    expect(scrolled).toHaveBeenCalledTimes(2);
   });
 
   it("asks for older activity, and says why it couldn't come", async () => {
@@ -565,13 +570,13 @@ describe("adding a comment", () => {
     expect(screen.getByRole("button", { name: "Add Comment" })).toBeTruthy();
   });
 
-  it("shows the conversation's top when GitHub doesn't say where the comment is", async () => {
+  it("stays where it is when GitHub doesn't say where the comment is", async () => {
     const p = show();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Add Comment" }));
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(p.onComment).toHaveBeenCalledWith("Written");
-    expect(scrolled.mock.contexts).toEqual([screen.getByRole("heading", { name: /Conversation/u })]);
+    expect(scrolled).not.toHaveBeenCalled();
     expect(lit).not.toHaveBeenCalled();
   });
 
@@ -582,7 +587,7 @@ describe("adding a comment", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add Comment" }));
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await act(() => Promise.resolve());
-    expect(scrolled.mock.contexts).toEqual([screen.getByRole("heading", { name: /Conversation/u })]);
+    expect(scrolled).not.toHaveBeenCalled();
     act(() => {
       vi.advanceTimersByTime(4000);
     });
@@ -598,9 +603,9 @@ describe("adding a comment", () => {
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(lit).not.toHaveBeenCalled();
 
-    const arrived = conversation([comment("C_new", 0), comment("C1", 10)]);
+    const arrived = conversation([comment("C1", 10), comment("C_new", 0)]);
     p.again({ conversation: arrived, onComment });
-    const article = screen.getAllByRole("article")[0];
+    const article = screen.getAllByRole("article")[1];
     expect(scrolled).toHaveBeenLastCalledWith({
       behavior: "smooth",
       block: "center",

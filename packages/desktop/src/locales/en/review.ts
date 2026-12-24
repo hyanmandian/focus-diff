@@ -245,7 +245,7 @@ export const review = {
   "reaction.ROCKET": "Rocket",
   "reaction.EYES": "Eyes",
   showMoreReplies: { one: "Show {count} more reply", other: "Show {count} more replies" },
-  showOlder: { one: "Show {count} older", other: "Show {count} older" },
+  jumpToLatest: "Jump to Latest",
   addToReviewShort: "Add to Review",
   pendingReply: "Pending reply · sent with your review",
   pendingOnFile: "Pending, on the file · sent with your review",

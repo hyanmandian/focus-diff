@@ -183,7 +183,7 @@ describe("loadDetails", () => {
     expect((await loadDetails("acme/shop", 7)).checks).toEqual([]);
   });
 
-  it("lists comments and reviews newest first, leaving out empty replies", async () => {
+  it("lists comments and reviews oldest first, leaving out empty replies", async () => {
     const inline = { id: "rc1", path: "a.ts", line: 3, bodyHTML: "<p>Here</p>", author: bruno, url: "rc1-url" };
     answer(
       pullRequest({
@@ -233,7 +233,8 @@ describe("loadDetails", () => {
               author: ana,
               state: "COMMENTED",
               bodyHTML: "",
-              createdAt: at(5),
+              createdAt: at(1),
+              submittedAt: at(5),
               url: "thread-url",
               comments: { nodes: [{ ...inline, id: "rc2", line: null }] },
             },
@@ -242,9 +243,9 @@ describe("loadDetails", () => {
       }),
     );
     const { entries } = await loadDetails("acme/shop", 7);
-    expect(entries.map((e) => e.id)).toEqual(["thread", "said", "r1", "c1"]);
-    expect(entries[3]).toEqual({ kind: "comment", id: "c1", author: ana, html: "<p>Hi</p>", at: at(1), url: "c1-url" });
-    expect(entries[2]).toEqual({
+    expect(entries.map((e) => e.id)).toEqual(["c1", "r1", "said", "thread"]);
+    expect(entries[0]).toEqual({ kind: "comment", id: "c1", author: ana, html: "<p>Hi</p>", at: at(1), url: "c1-url" });
+    expect(entries[1]).toEqual({
       kind: "review",
       id: "r1",
       author: bruno,
@@ -254,7 +255,7 @@ describe("loadDetails", () => {
       url: "r1-url",
       comments: [{ id: "rc1", path: "a.ts", line: 3, html: "<p>Here</p>", author: bruno, url: "rc1-url" }],
     });
-    expect(entries[0]).toMatchObject({ comments: [{ id: "rc2", line: null }] });
+    expect(entries[3]).toMatchObject({ at: at(5), comments: [{ id: "rc2", line: null }] });
   });
 });
 

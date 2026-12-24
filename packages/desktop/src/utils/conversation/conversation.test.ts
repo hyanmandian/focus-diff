@@ -97,7 +97,7 @@ function kept(stored: Record<string, string> = {}, fail = false) {
 }
 
 describe("loadConversation", () => {
-  it("reads the description and every comment and review, newest first", async () => {
+  it("reads the description and every comment and review, as GitHub orders them", async () => {
     const asked = graphql(() =>
       pull(
         page([
@@ -107,6 +107,7 @@ describe("loadConversation", () => {
             id: "r1",
             author: ana,
             state: "APPROVED",
+            submittedAt: at(4),
             ...said(3, {
               reactionGroups: [
                 { content: "HEART", viewerHasReacted: true, reactors: { totalCount: 1, nodes: [{ login: "you" }] } },
@@ -143,13 +144,14 @@ describe("loadConversation", () => {
       headOid: "abc",
     });
     expect(conversation.entries).toEqual([
+      expect.objectContaining({ kind: "comment", id: "c1", html: "<p>said at 1</p>", edited: true }),
       {
         kind: "review",
         id: "r1",
         author: ana,
         state: "APPROVED",
         html: "<p>said at 3</p>",
-        at: at(3),
+        at: at(4),
         url: "https://github.com/acme/shop/pull/7#3",
         comments: [{ id: "rc1", path: "a.ts", line: 1, html: "<p>rc1</p>", author: ana, url: "rc1" }],
         body: "said at 3",
@@ -159,7 +161,6 @@ describe("loadConversation", () => {
         edited: false,
         reactions: [{ content: "HEART", count: 1, mine: true, who: ["you"] }],
       },
-      expect.objectContaining({ kind: "comment", id: "c1", html: "<p>said at 1</p>", edited: true }),
     ]);
   });
 
@@ -198,7 +199,7 @@ describe("loadConversation", () => {
       { owner: "acme", name: "shop", number: 7, after: "p2", first: false },
     ]);
     expect(conversation.body).toBe("First");
-    expect(conversation.entries.map((e) => e.id)).toEqual(["c2", "c1"]);
+    expect(conversation.entries.map((e) => e.id)).toEqual(["c1", "c2"]);
   });
 
   it("reads a review's comments past its first hundred", async () => {
@@ -235,16 +236,16 @@ describe("the kept copy", () => {
   it("keeps a conversation beside the review's copy and reads it back", async () => {
     const stored = kept();
     keepConversation("PR_1", conversation);
-    await expect.poll(() => stored["PR_1-conversation"]).toBe(JSON.stringify(conversation));
+    await expect.poll(() => stored["PR_1-conversation-in-order"]).toBe(JSON.stringify(conversation));
     await expect(readKeptConversation("PR_1")).resolves.toEqual(conversation);
   });
 
   it("has nothing when there's no copy, or one it can't read", async () => {
-    kept({ "PR_2-conversation": JSON.stringify({ body: "old shape" }), "PR_3-conversation": "{" });
+    kept({ "PR_2-conversation-in-order": JSON.stringify({ body: "old shape" }), "PR_3-conversation-in-order": "{" });
     await expect(readKeptConversation("PR_1")).resolves.toBeNull();
     await expect(readKeptConversation("PR_2")).resolves.toBeNull();
     await expect(readKeptConversation("PR_3")).resolves.toBeNull();
-    kept({ "PR_4-conversation": "null" });
+    kept({ "PR_4-conversation-in-order": "null" });
     await expect(readKeptConversation("PR_4")).resolves.toBeNull();
   });
 

@@ -41,7 +41,12 @@ export type TimelineEvent = { id: string; at: string; actor: Who } & (
   | { kind: "baseChanged"; from: string; to: string }
 );
 
+type Said = { id: string; at: string; kind: "said" };
+export type TimelineItem = TimelineEvent | Said;
+
 const ITEMS = [
+  "ISSUE_COMMENT",
+  "PULL_REQUEST_REVIEW",
   "PULL_REQUEST_COMMIT",
   "HEAD_REF_FORCE_PUSHED_EVENT",
   "REVIEW_REQUESTED_EVENT",
@@ -79,10 +84,12 @@ const ASSIGNEE =
 
 const QUERY = `query($owner: String!, $name: String!, $number: Int!, $before: String) {
   repository(owner: $owner, name: $name) { pullRequest(number: $number) {
-    timelineItems(last: 60, before: $before, itemTypes: [${ITEMS.join(", ")}]) {
+    timelineItems(last: 100, before: $before, itemTypes: [${ITEMS.join(", ")}]) {
       pageInfo { hasPreviousPage startCursor }
       nodes {
         __typename
+        ... on IssueComment { id }
+        ... on PullRequestReview { id }
         ... on PullRequestCommit { id commit { oid abbreviatedOid messageHeadline committedDate url author { user { login } name } } }
         ... on HeadRefForcePushedEvent { id createdAt ${WHO} beforeCommit { abbreviatedOid } afterCommit { abbreviatedOid } ref { name } }
         ... on ReviewRequestedEvent { id createdAt ${WHO} ${REVIEWER} }
@@ -131,6 +138,7 @@ type SimpleType =
   | "HeadRefRestoredEvent";
 
 export type TimelineNode =
+  | { __typename: "IssueComment" | "PullRequestReview"; id: string; createdAt?: undefined; actor?: undefined }
   | {
       __typename: "PullRequestCommit";
       id: string;
@@ -179,12 +187,16 @@ export type TimelineNode =
 
 const TOGETHER = 2 * 60_000;
 
-export function mapTimeline(nodes: TimelineNode[]): TimelineEvent[] {
-  const events: TimelineEvent[] = [];
+export function mapTimeline(nodes: TimelineNode[]): TimelineItem[] {
+  const events: TimelineItem[] = [];
   for (const n of nodes) {
     const base = { id: n.id, at: n.createdAt ?? "", actor: n.actor?.login ?? null };
     const last = events.at(-1);
     switch (n.__typename) {
+      case "IssueComment":
+      case "PullRequestReview":
+        events.push({ id: n.id, at: "", kind: "said" });
+        break;
       case "PullRequestCommit": {
         const c = n.commit;
         const author = c.author?.user?.login ?? c.author?.name ?? null;
@@ -339,23 +351,29 @@ export async function loadTimeline(ref: PullRef, before: string | null = null): 
   };
 }
 
-export function byTime<E extends { at: string }>(
-  entries: E[],
-  events: TimelineEvent[],
-): Array<{ kind: "entry"; entry: E } | { kind: "event"; event: TimelineEvent }> {
-  const out: Array<{ kind: "entry"; entry: E } | { kind: "event"; event: TimelineEvent }> = [];
-  let i = 0;
-  let j = 0;
-  while (i < entries.length || j < events.length) {
-    const entry = entries[i];
-    const event = events[j];
-    if (entry && (!event || Date.parse(entry.at) >= Date.parse(event.at))) {
-      out.push({ kind: "entry", entry });
-      i++;
-    } else {
-      out.push({ kind: "event", event: event! });
-      j++;
+type Placed<E> = { kind: "entry"; entry: E } | { kind: "event"; event: TimelineEvent };
+
+export function inOrder<E extends { id: string; at: string }>(entries: E[], timeline: TimelineItem[]): Placed<E>[] {
+  const index = new Map(entries.map((entry, i) => [entry.id, i]));
+  const placed = timeline.filter((item) => item.kind !== "said" || index.has(item.id));
+  const first = placed.find((item) => item.kind === "said");
+  let anchors = placed.filter((item) => item.kind === "said").length;
+  const out: Placed<E>[] = [];
+  let next = 0;
+  const upTo = (end: number) => {
+    for (; next < end; next++) out.push({ kind: "entry", entry: entries[next]! });
+  };
+  if (first) upTo(index.get(first.id)!);
+  for (const item of placed) {
+    if (item.kind === "said") {
+      upTo(index.get(item.id)! + 1);
+      anchors--;
+      continue;
     }
+    if (anchors === 0)
+      while (next < entries.length && Date.parse(entries[next]!.at) < Date.parse(item.at)) upTo(next + 1);
+    out.push({ kind: "event", event: item });
   }
+  upTo(entries.length);
   return out;
 }

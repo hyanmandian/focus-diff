@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { mockCommands } from "@/utils/fake-platform/fake-platform";
-import { byTime, loadTimeline, mapTimeline, type TimelineEvent, type TimelineNode } from "@/utils/timeline/timeline";
+import { inOrder, loadTimeline, mapTimeline, type TimelineItem, type TimelineNode } from "@/utils/timeline/timeline";
 
 const at = "2026-01-01T10:00:00Z";
 const base = { createdAt: at, actor: { login: "ana" } };
@@ -26,7 +26,7 @@ const label = (kind: "LabeledEvent" | "UnlabeledEvent", name: string, when: stri
   actor: { login },
   label: { name, color: "ff0000" },
 });
-const commitsOf = (event: TimelineEvent | undefined) => (event?.kind === "commits" ? event.commits : []);
+const commitsOf = (event: TimelineItem | undefined) => (event?.kind === "commits" ? event.commits : []);
 
 function answer(nodes: unknown[], older: string | null = null) {
   const asked: string[] = [];
@@ -72,7 +72,7 @@ describe("mapTimeline", () => {
         commit: { oid: "b2", abbreviatedOid: "b2", messageHeadline: "Two", committedDate: at, url: "u2", author: null },
       },
     ]);
-    expect(events.map((e) => e.actor)).toEqual(["Bruno Mouse", null]);
+    expect(events.map((e) => (e.kind === "said" ? "" : e.actor))).toEqual(["Bruno Mouse", null]);
   });
 
   it("reads label changes made together as one, apart otherwise", () => {
@@ -258,23 +258,36 @@ describe("loadTimeline", () => {
   });
 });
 
-describe("byTime", () => {
-  it("puts what was said and what happened in one list, newest first", () => {
-    const entries = [
-      { id: "e2", at: "2026-01-01T12:00:00Z" },
-      { id: "e1", at: "2026-01-01T09:00:00Z" },
-    ];
-    const events = mapTimeline([commit("aaa", "ana", "2026-01-01T10:00:00Z")]);
-    expect(byTime(entries, events)).toEqual([
-      { kind: "entry", entry: entries[0] },
-      { kind: "event", event: events[0] },
-      { kind: "entry", entry: entries[1] },
+describe("inOrder", () => {
+  const entry = (id: string, hour: number) => ({ id, at: `2026-01-01T${String(hour).padStart(2, "0")}:00:00Z` });
+  const said = (id: string): TimelineNode => ({ __typename: "IssueComment", id });
+  const shown = (entries: ReturnType<typeof entry>[], nodes: TimelineNode[]) =>
+    inOrder(entries, mapTimeline(nodes)).map((item) => (item.kind === "entry" ? item.entry.id : item.event.id));
+
+  it("follows GitHub's own order, whatever the dates of the commits say", () => {
+    const nodes = [said("a"), commit("new", "ana", "2026-01-01T01:00:00Z"), said("b"), commit("old", "ana", at)];
+    expect(shown([entry("a", 9), entry("b", 11)], nodes)).toEqual(["a", "c-new", "b", "c-old"]);
+  });
+
+  it("puts what's older than the activity it knows first, and what's newer last", () => {
+    const nodes = [commit("one", "ana", "2026-01-01T08:00:00Z"), said("b"), label("LabeledEvent", "bug", at)];
+    expect(shown([entry("a", 7), entry("b", 9), entry("c", 12)], nodes)).toEqual([
+      "a",
+      "c-one",
+      "b",
+      `LabeledEvent-bug-${at}`,
+      "c",
     ]);
   });
 
-  it("keeps a list as it is when the other is empty", () => {
-    const events = mapTimeline([commit("aaa", "ana", at)]);
-    expect(byTime([], events)).toEqual([{ kind: "event", event: events[0] }]);
-    expect(byTime([{ at }], [])).toEqual([{ kind: "entry", entry: { at } }]);
+  it("goes by the time until it knows GitHub's order", () => {
+    const nodes = [commit("one", "ana", at)];
+    expect(shown([entry("a", 9), entry("b", 11)], nodes)).toEqual(["a", "c-one", "b"]);
+    expect(shown([entry("a", 9)], [])).toEqual(["a"]);
+    expect(shown([], nodes)).toEqual(["c-one"]);
+  });
+
+  it("skips what GitHub lists and isn't shown", () => {
+    expect(shown([entry("a", 9)], [said("pending"), said("a")])).toEqual(["a"]);
   });
 });

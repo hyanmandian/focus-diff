@@ -1078,9 +1078,6 @@ pub(crate) fn hide(app: &AppHandle) {
         if let Some(panel) = app.get_webview_window(PANEL)
             && !panel.is_visible().unwrap_or(true) {
                 let _ = app.run_on_main_thread(move || {
-                    #[cfg(target_os = "macos")]
-                    // SAFETY: the live panel window, on the main thread.
-                    with_ns_window(&panel, |ns| unsafe { floating::unmake(ns) });
                     let _ = panel.destroy();
                 });
                 drop_spare(&app);

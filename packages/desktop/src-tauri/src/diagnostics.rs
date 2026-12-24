@@ -124,9 +124,18 @@ pub fn problem(seen: &Seen) {
 }
 
 fn panicked(message: &str, stack: &str) {
-    let seen = Seen { kind: "panic", window: "app", message, stack };
+    died("panic", message, stack);
+}
+
+#[cfg(target_os = "macos")]
+fn exception(message: &str, stack: &str) {
+    died("exception", message, stack);
+}
+
+fn died(kind: &str, message: &str, stack: &str) {
+    let seen = Seen { kind, window: "app", message, stack };
     let before = steps();
-    write("panic", message);
+    write(kind, message);
     if let Some(mut book) = free(&BOOK)
         && let Some(book) = book.as_mut()
     {
@@ -181,7 +190,62 @@ pub fn start(app: &AppHandle) {
         panicked(&format!("at {at}: {said}"), &std::backtrace::Backtrace::force_capture().to_string());
         previous(info);
     }));
+    #[cfg(target_os = "macos")]
+    exceptions::watch();
     write("start", &about(app));
+}
+
+#[cfg(target_os = "macos")]
+pub use exceptions::expecting;
+
+#[cfg(target_os = "macos")]
+mod exceptions {
+    use std::cell::Cell;
+    use std::sync::OnceLock;
+
+    use objc2::runtime::AnyObject;
+    use objc2_foundation::NSException;
+
+    type Preprocessor = unsafe extern "C" fn(*mut AnyObject) -> *mut AnyObject;
+
+    static SYSTEM: OnceLock<Preprocessor> = OnceLock::new();
+
+    thread_local! {
+        static EXPECTED: Cell<bool> = const { Cell::new(false) };
+    }
+
+    pub fn expecting<T>(f: impl FnOnce() -> T) -> T {
+        let outer = EXPECTED.replace(true);
+        let result = f();
+        EXPECTED.set(outer);
+        result
+    }
+
+    unsafe extern "C" {
+        fn objc_setExceptionPreprocessor(f: Preprocessor) -> Option<Preprocessor>;
+    }
+
+    pub fn watch() {
+        // SAFETY: `seen` has the signature the Objective-C runtime asks for, and lives as long as the app.
+        if let Some(system) = unsafe { objc_setExceptionPreprocessor(seen) } {
+            let _ = SYSTEM.set(system);
+        }
+    }
+
+    unsafe extern "C" fn seen(thrown: *mut AnyObject) -> *mut AnyObject {
+        // SAFETY: what the runtime had before, given what the runtime gave.
+        let thrown = SYSTEM.get().map_or(thrown, |system| unsafe { system(thrown) });
+        if EXPECTED.get() {
+            return thrown;
+        }
+        // SAFETY: the object being thrown, alive until it's caught.
+        if let Some(exception) = unsafe { thrown.as_ref() }.and_then(AnyObject::downcast_ref::<NSException>) {
+            let reason = exception.reason().map(|r| r.to_string()).unwrap_or_default();
+            let stack: Vec<String> = exception.callStackSymbols().iter().map(|line| line.to_string()).collect();
+            super::exception(&format!("{}: {reason}", exception.name()), &stack.join("\n"));
+        }
+        thrown
+    }
 }
 
 fn about(app: &AppHandle) -> String {
@@ -190,7 +254,7 @@ fn about(app: &AppHandle) -> String {
 
 pub fn write(source: &str, message: &str) {
     if cfg!(any(debug_assertions, feature = "devctl")) {
-        eprintln!("[{source}] {message}");
+        let _ = writeln!(std::io::stderr(), "[{source}] {message}");
     }
     let Some(path) = PATH.get() else { return };
     let line = format!("{} [{source}] {}\n", now(), clean(message, home().as_deref()));

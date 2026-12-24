@@ -13,7 +13,12 @@ const EVERY: Duration = Duration::from_hours(6);
 pub struct Pending(Mutex<Option<Update>>);
 
 pub async fn check(app: &AppHandle) -> Result<Option<String>, String> {
-    let checked = match app.updater() {
+    let handle = app.clone();
+    let leaving = move || {
+        crate::diagnostics::stop();
+        handle.cleanup_before_exit();
+    };
+    let checked = match app.updater_builder().on_before_exit(leaving).build() {
         Ok(updater) => updater.check().await,
         Err(e) => Err(e),
     };

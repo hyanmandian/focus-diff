@@ -2168,6 +2168,26 @@ describe("Review", () => {
       expect(h.overview!.hasFile("nope")).toBe(false);
     });
 
+    it("doesn't let an older answer replace a newer one", async () => {
+      await openReview();
+      let older: (threads: Thread[]) => void = () => {};
+      vi.mocked(loadThreads).mockReturnValueOnce(
+        new Promise((resolve) => {
+          older = resolve;
+        }),
+      );
+      act(() => {
+        h.onActivity!();
+      });
+      vi.mocked(loadThreads).mockResolvedValueOnce([thread("T9", "src/cart.ts", 2)]);
+      await act(() => h.overview!.onReply(thread("T1", "src/cart.ts", 1), "Done"));
+      await act(async () => {
+        older([]);
+        await Promise.resolve();
+      });
+      expect(diffs().threads.get("src/cart.ts")).toHaveLength(1);
+    });
+
     it("counts a comment as posted though catching up after it fails", async () => {
       await openReview();
       vi.mocked(loadThreads).mockRejectedValue(new Error("offline"));

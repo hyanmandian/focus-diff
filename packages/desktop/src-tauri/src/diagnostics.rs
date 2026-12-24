@@ -308,11 +308,12 @@ fn link(url: &str) -> String {
     }
 }
 
-fn code_file(text: &str) -> bool {
-    [".rs", ".js", ".mjs", ".ts", ".tsx", ".html", ".css"].iter().any(|ext| text.split(':').next().unwrap_or(text).ends_with(ext))
+fn own_file(text: &str) -> bool {
+    text.starts_with("src/") && [".rs", ".ts", ".tsx"].iter().any(|ext| text.split(':').next().unwrap_or(text).ends_with(ext))
 }
 
 fn clean(message: &str, home: Option<&str>) -> String {
+    static QUOTED_BY_RUST: OnceLock<Regex> = OnceLock::new();
     static SECRET: OnceLock<Regex> = OnceLock::new();
     static URL: OnceLock<Regex> = OnceLock::new();
     static EMAIL: OnceLock<Regex> = OnceLock::new();
@@ -327,6 +328,7 @@ fn clean(message: &str, home: Option<&str>) -> String {
         Some(home) => text.replace(home, "~"),
         None => text,
     };
+    let text = pattern(&QUOTED_BY_RUST, r"(?s)(it is inside|out of bounds of) .*").replace_all(&text, "${1} …");
     let text = pattern(&PROFILE, r"(?i)(?:/Users/|/home/|[A-Z]:\\Users\\)[^/\\\s]+").replace_all(&text, "~");
     let text = pattern(&URL, r"[A-Za-z][A-Za-z0-9+.-]*://[^\s\x22'<>`)\]]+").replace_all(&text, |c: &regex::Captures| link(&c[0]));
     let text = pattern(&SECRET, r"(?:\bgh[pousr]_[A-Za-z0-9]{16,}|\bgithub_pat_[A-Za-z0-9_]{16,}|(?i:bearer|token)\s+[A-Za-z0-9._~+/=-]{20,}|(?i:basic)\s+[A-Za-z0-9+/]{8,}={0,2}|(?i:x-access-token):[^\s@/]+)").replace_all(&text, "[hidden]");
@@ -335,7 +337,7 @@ fn clean(message: &str, home: Option<&str>) -> String {
     let text = pattern(&SINGLE, r"(^|[\s(\[:=,])'[^'\n]*'($|[\s).,;:\]])").replace_all(&text, "${1}'…'${2}");
     let text = pattern(&MENTION, r"(^|[^\w@])@[A-Za-z0-9][A-Za-z0-9_-]*").replace_all(&text, "${1}@…");
     let text = pattern(&NAME, r"(^|[\s(\[,;=])([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)").replace_all(&text, |c: &regex::Captures| {
-        if code_file(&c[2]) { c[0].to_string() } else { format!("{}…/…", &c[1]) }
+        if own_file(&c[2]) { c[0].to_string() } else { format!("{}…/…", &c[1]) }
     });
     text.replace('\n', " ⏎ ").chars().take(LONGEST).collect()
 }
@@ -493,6 +495,8 @@ mod tests {
         assert_eq!(clean(r#"title "Fix the payroll bug" by @ana_lima, mail ana@acme.dev"#, None), "title \"…\" by @…, mail [email]");
         assert_eq!(clean("refreshing acme/secret-repo#12 failed", None), "refreshing …/…#12 failed");
         assert_eq!(clean("it couldn't, and it didn't", None), "it couldn't, and it didn't");
+        assert_eq!(clean("in a/src/acme-payroll/layoffs.ts", None), "in …/…");
+        assert_eq!(clean("byte index 4 is not a char boundary; it is inside 'é' (bytes 3..5) of `let a\nsecret`", None), "byte index 4 is not a char boundary; it is inside …");
         assert_eq!(clean("at src/watch.rs:12 and src/panel.tsx:3", None), "at src/watch.rs:12 and src/panel.tsx:3");
     }
 

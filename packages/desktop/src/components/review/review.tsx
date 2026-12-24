@@ -586,11 +586,16 @@ export function Review({ target }: { target: Target }) {
     [range, repo, source],
   );
 
+  const asked = useRef(0);
+  const shownTurn = useRef(0);
   const changed = useCallback(async () => {
+    const turn = ++asked.current;
     void bridge.refresh(true);
     void reloadConversation();
     try {
       const [th, d] = await Promise.all([loadThreads(ref), loadDetails(repo, number)]);
+      if (turn < shownTurn.current) return;
+      shownTurn.current = turn;
       setThreads(th);
       setDetails(d);
       if (last.current) last.current = { ...last.current, details: d, threads: th };

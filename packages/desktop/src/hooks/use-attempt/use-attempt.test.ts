@@ -28,6 +28,21 @@ describe("useAttempt", () => {
     expect(result.current.busy).toBe(false);
   });
 
+  it("does the work once however many times it's asked while it runs", async () => {
+    const { result } = renderHook(() => useAttempt());
+    let times = 0;
+    const work = async () => {
+      times += 1;
+      await Promise.resolve();
+    };
+    await act(async () => {
+      await Promise.all([result.current.attempt(work), result.current.attempt(work)]);
+    });
+    expect(times).toBe(1);
+    await act(() => result.current.attempt(work));
+    expect(times).toBe(2);
+  });
+
   it("keeps what went wrong", async () => {
     const { result } = renderHook(() => useAttempt());
     await act(() => result.current.attempt(() => Promise.reject(new Error("Network down"))));

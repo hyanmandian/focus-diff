@@ -27,3 +27,58 @@ reason = "zbus_names is unmaintained, not vulnerable. Same path as zvariant: zbu
 id = "RUSTSEC-2026-0372"
 ignoreUntil = 2027-01-31
 reason = "zvariant_derive is unmaintained, not vulnerable. A compile-time macro for zvariant, on the same zbus 5 path on Linux."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-01-31
+reason = "chrono is unmaintained, not vulnerable. The desktop app only asks it for the local time's offset."
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-01-31
+reason = "css-what, fixed in 8.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-01-31
+reason = "css-what, fixed in 8.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-01-31
+reason = "css-what, fixed in 8.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-01-31
+reason = "domutils, fixed in 4.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-01-31
+reason = "domutils, fixed in 4.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-01-31
+reason = "domutils, fixed in 4.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-01-31
+reason = "domutils, fixed in 4.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-01-31
+reason = "domutils, fixed in 4.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+ignoreUntil = 2027-01-31
+reason = "domutils, fixed in 4.1.0. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+ignoreUntil = 2027-01-31
+reason = "parse5, fixed in 8.1.1. It reaches us only through web-ext -> addons-linter -> cheerio, which pins the old major version and breaks with the fixed one. It reads our own built pages when `web-ext lint` checks the Firefox build; nothing of it ships in the extension or the desktop app."

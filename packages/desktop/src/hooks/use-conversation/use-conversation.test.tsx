@@ -239,6 +239,23 @@ describe("useConversation", () => {
     expect(result.current.conversation).toBeNull();
   });
 
+  it("doesn't let an older answer replace a newer one", async () => {
+    let answer: (c: Conversation) => void = () => {};
+    gh.load.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    gh.load.mockResolvedValueOnce({ ...CONVERSATION, body: "Newer" });
+    const { result } = setup();
+    await act(() => result.current.reload());
+    await act(async () => {
+      answer({ ...CONVERSATION, body: "Older" });
+      await Promise.resolve();
+    });
+    expect(result.current.conversation?.body).toBe("Newer");
+  });
+
   it("describes the pull request and its people for what's drawn", async () => {
     const { result, rerender } = setup();
     let api = result.current.api;

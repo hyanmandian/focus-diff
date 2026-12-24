@@ -29,6 +29,7 @@ import { MarkdownField } from "@/components/writer/writer";
 import { useAttempt } from "@/hooks/use-attempt/use-attempt";
 import { useConversationApi } from "@/hooks/use-conversation/use-conversation";
 import { useSeconds } from "@/hooks/use-seconds/use-seconds";
+import { useUnfolded } from "@/hooks/use-unfolded/use-unfolded";
 import { newRun, type Exchange, type Finding, type Keep } from "@/utils/ai/ai";
 import { askInto, BLANK, updateChat, usePullAsking, type Mode } from "@/utils/asking/asking";
 import type { AiAnswer as Answer } from "@/utils/bridge/bridge";
@@ -92,7 +93,9 @@ export function Composer({
     }
     await attempt(async () => {
       await action(body.trim());
+      if ((typed(keep) ?? body) !== body) return;
       forgetTyping(keep);
+      setBodyState("");
     });
   };
   return (
@@ -195,7 +198,7 @@ function CommentView({
             </span>
           ) : null}
         </div>
-        <Hidden reason={editing ? null : comment.hidden}>
+        <Hidden id={comment.id} reason={editing ? null : comment.hidden}>
           {editing && api ? (
             <div className="mt-1">
               <Composer
@@ -241,8 +244,8 @@ export function ThreadView({
   const thread = api?.thread(drawn.id) ?? drawn;
   const [replying, setReplying] = useState<string | null>(() => (typed(`reply:${drawn.id}`) === null ? null : ""));
   const { busy, error, attempt } = useAttempt();
-  const [open, setOpen] = useState(!thread.resolved);
-  const [whole, setWhole] = useState(false);
+  const [open, setOpen] = useUnfolded(`thread:${drawn.id}`, !thread.resolved);
+  const [whole, setWhole] = useUnfolded(`whole:${drawn.id}`, false);
   const toggle = () => attempt(() => onResolve(!thread.resolved));
   if (!open) {
     return (

@@ -187,6 +187,8 @@ function Where({ path, line, onJump }: { path: string; line: number | null; onJu
   );
 }
 
+const GIVE_UP = 15_000;
+
 function AddComment({
   pull,
   onComment,
@@ -199,13 +201,11 @@ function AddComment({
   onQuoted: () => void;
 }) {
   const t = useT();
-  const [sent, setSent] = useState(0);
   useEffect(() => {
     if (quoted !== null) onQuoted();
   }, [quoted, onQuoted]);
   return (
     <Composer
-      key={sent}
       placeholder={t("review.commentOnPull")}
       submitLabel={t("review.comment")}
       initial={quoted ?? ""}
@@ -213,7 +213,6 @@ function AddComment({
       autoFocus={quoted !== null}
       onSubmit={async (body) => {
         await onComment(body);
-        setSent((n) => n + 1);
       }}
     />
   );
@@ -350,7 +349,7 @@ function EntryView({
             </span>
           ) : null}
         </div>
-        <Hidden reason={said && !editing ? entry.hidden : null}>
+        <Hidden id={entry.id} reason={said && !editing ? entry.hidden : null}>
           <Words
             html={entry.html}
             body={entry.body}
@@ -382,7 +381,7 @@ function EntryView({
           ) : (
             <div key={key} className="mt-2 rounded-lg border p-2">
               <Where path={c.path} line={c.line} onJump={onJump} />
-              <Hidden reason={c.hidden}>
+              <Hidden id={c.id} reason={c.hidden}>
                 <Prose html={c.html} />
               </Hidden>
             </div>
@@ -558,9 +557,24 @@ export function Overview({
   const unresolved = useMemo(() => threads.filter((thread) => !thread.resolved).length, [threads]);
   const [landed, setLanded] = useState<{ id: string } | null>(null);
   const lit = useRef<{ id: string } | null>(null);
+  const letGo = useRef<(() => void) | null>(null);
+  useEffect(
+    () => () => {
+      letGo.current?.();
+    },
+    [],
+  );
+  const filter = useRef<HTMLDivElement>(null);
+  const resolve: Props["onResolve"] = async (thread, resolved) => {
+    await onResolve(thread, resolved);
+    if (only !== "unresolved") return;
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body)
+        filter.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus({ preventScroll: true });
+    });
+  };
   useEffect(() => {
     let giveUp: ReturnType<typeof setTimeout> | undefined;
-    let letGo: (() => void) | undefined;
     if (landed !== null && landed !== lit.current) {
       const entry = items.some((item) => item.key === landed.id)
         ? document.querySelector<HTMLElement>(`[data-row="${CSS.escape(landed.id)}"]`)
@@ -571,7 +585,8 @@ export function Overview({
         const behavior = still || far ? "auto" : "smooth";
         lit.current = landed;
         entry.scrollIntoView({ behavior, block: "center" });
-        if (behavior === "auto") letGo = holdCentered(entry);
+        letGo.current?.();
+        letGo.current = behavior === "auto" ? holdCentered(entry) : null;
         (entry.firstElementChild ?? entry).animate(
           [
             { backgroundColor: "color-mix(in srgb, var(--primary) 16%, transparent)" },
@@ -582,12 +597,11 @@ export function Overview({
       } else {
         giveUp = setTimeout(() => {
           setLanded(null);
-        }, 4000);
+        }, GIVE_UP);
       }
     }
     return () => {
       clearTimeout(giveUp);
-      letGo?.();
     };
   }, [landed, items]);
   return (
@@ -621,6 +635,7 @@ export function Overview({
           </div>
           {entries.length > 1 ? (
             <ToggleGroup
+              ref={filter}
               variant="outline"
               size="sm"
               value={[only]}
@@ -664,7 +679,7 @@ export function Overview({
                     me={me}
                     onJump={onJump}
                     onReply={onReply}
-                    onResolve={onResolve}
+                    onResolve={resolve}
                     onQuote={setQuoted}
                   />
                 )

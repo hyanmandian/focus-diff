@@ -83,7 +83,7 @@ export function Pane({
         </div>
       </header>
       <div
-        className="min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto"
+        className="relative min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto"
         onScroll={(e) => {
           setScrolled(e.currentTarget.scrollTop);
         }}

@@ -195,7 +195,7 @@ function CommentView({
             </span>
           ) : null}
         </div>
-        <Hidden reason={editing ? null : comment.hidden} author={comment.author}>
+        <Hidden reason={editing ? null : comment.hidden}>
           {editing && api ? (
             <div className="mt-1">
               <Composer

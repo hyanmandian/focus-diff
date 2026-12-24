@@ -528,10 +528,10 @@ describe("the conversation", () => {
     show({ conversation: conversation([{ ...comment("C1", 5, { canEdit: true }), hidden: "outdated" }]) }, api());
     const user = userEvent.setup();
     expect(screen.queryByText("Said C1")).toBeNull();
-    await user.click(screen.getByRole("button", { name: /comment is hidden: outdated/u }));
+    await user.click(screen.getByRole("button", { name: "Hidden comment: outdated" }));
     expect(screen.getByText("Said C1")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(screen.queryByRole("button", { name: /comment is hidden/u })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Hidden comment/u })).toBeNull();
   });
 
   it("keeps what's being written when a quote comes in", async () => {

@@ -162,7 +162,7 @@ export const review = {
   onGoneLine: "On line {line}, which this diff no longer shows",
   onFile: "On the file",
   outdated: "outdated",
-  hiddenComment: "{name}'s comment is hidden: {reason}",
+  hiddenComment: "Hidden comment: {reason}",
   "hidden.abuse": "abuse",
   "hidden.duplicate": "duplicate",
   "hidden.low-quality": "low quality",

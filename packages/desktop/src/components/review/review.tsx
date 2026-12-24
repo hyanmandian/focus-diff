@@ -1532,7 +1532,7 @@ export function Review({ target }: { target: Target }) {
             id="panel-overview"
             aria-labelledby="tab-overview"
             hidden={tab !== "overview"}
-            className="min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto bg-muted/30 [overflow-anchor:none]"
+            className="relative min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto bg-muted/30 [overflow-anchor:none]"
           >
             {details ? (
               <Overview
@@ -1597,7 +1597,7 @@ export function Review({ target }: { target: Target }) {
             id="panel-walkthrough"
             aria-labelledby="tab-walkthrough"
             hidden={tab !== "walkthrough" || guided}
-            className="min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto bg-muted/30"
+            className="relative min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto bg-muted/30"
           >
             {ai ? (
               <WalkthroughStart

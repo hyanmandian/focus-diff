@@ -7,6 +7,9 @@ export type Actor = {
   name?: string | null | undefined;
 } | null;
 
+export const isBot = (actor: Actor) => actor?.__typename === "Bot";
+export const COPILOT = "copilot-pull-request-reviewer";
+
 export type PullRequest = {
   id: string;
   number: number;

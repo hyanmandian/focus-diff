@@ -24,13 +24,21 @@ const cy = person("cy", "Cy Ray");
 
 type Lists = {
   people?: unknown[];
+  bots?: unknown[];
   teams?: unknown[] | null;
   labels?: unknown[];
   milestones?: unknown[];
   status?: number;
 };
 
-function github({ people = [ana, bo, cy], teams = [], labels = [], milestones = [], status = 200 }: Lists = {}) {
+function github({
+  people = [ana, bo, cy],
+  bots = [],
+  teams = [],
+  labels = [],
+  milestones = [],
+  status = 200,
+}: Lists = {}) {
   const calls: string[] = [];
   mockCommands((cmd, args) => {
     if (cmd === "open_url") {
@@ -43,6 +51,12 @@ function github({ people = [ana, bo, cy], teams = [], labels = [], milestones = 
     const ok = (data: unknown) => ({ status: 200, body: JSON.stringify({ data }) });
     if (path === "/graphql") {
       if (body.includes("assignableUsers")) return ok({ repository: { assignableUsers: { nodes: people } } });
+      if (body.includes("suggestedReviewerActors"))
+        return ok({
+          repository: {
+            pullRequest: { suggestedReviewerActors: { nodes: bots.map((reviewer) => ({ reviewer })) } },
+          },
+        });
       if (body.includes("organization")) return ok({ organization: teams && { teams: { nodes: teams } } });
       if (body.includes("labels(")) {
         return ok({ repository: { labels: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: labels } } });
@@ -176,6 +190,38 @@ describe("Reviewers", () => {
       slug: "core",
       name: "Core",
       combinedSlug: "acme/core",
+    });
+  });
+
+  it("asks Copilot, by the name GitHub takes, and leaves out what isn't a bot", async () => {
+    const copilot = { __typename: "Bot", login: "copilot-pull-request-reviewer" };
+    const calls = github({ people: [], bots: [{}, copilot] });
+    const { pull } = sidebar({ manage: { reviewers: [] }, details: { number: 43 } });
+    await open("Edit reviewers");
+    await userEvent.click(await option(/Copilot/u));
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(patched(pull, fakeManage()).reviewers[0]).toMatchObject({ actor: copilot, requested: true });
+    await waitFor(() => {
+      expect(calls).toEqual([
+        `POST /repos/acme/shop/pulls/43/requested_reviewers {"reviewers":["copilot-pull-request-reviewer[bot]"],"team_reviewers":[]}`,
+      ]);
+    });
+  });
+
+  it("asks again only the bots that can be asked", async () => {
+    const bot = (login: string) =>
+      reviewer(login, { actor: { __typename: "Bot", login }, state: "COMMENTED", requested: false });
+    github({ bots: [{ __typename: "Bot", login: "linty" }] });
+    sidebar({
+      manage: { reviewers: [bot("copilot-pull-request-reviewer"), bot("linty")] },
+      details: { number: 44 },
+    });
+    expect(items("Reviewers")[0]).toContain("Copilot");
+    const again = () => screen.getAllByRole("button", { name: /again/iu }).length;
+    expect(again()).toBe(1);
+    await open("Edit reviewers");
+    await waitFor(() => {
+      expect(again()).toBe(2);
     });
   });
 

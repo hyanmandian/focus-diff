@@ -138,6 +138,7 @@ export const manage = {
   showAllChanges: "Show All Changes",
 
   requestReviewers: "Request Reviews",
+  bot: "Bot",
   editReviewers: "Edit reviewers",
   searchPeople: "Search people and teams",
   nobodyFound: "Nobody found.",

@@ -96,6 +96,7 @@ const manage = () => ({
         nodes: [
           { author: people.bruno, state: "APPROVED" },
           { author: people.carla, state: "COMMENTED" },
+          { author: { __typename: "Bot", login: "copilot-pull-request-reviewer" }, state: "COMMENTED" },
         ],
       },
       commits: {
@@ -475,6 +476,18 @@ export async function manageRoute(cmd: string, args: Args): Promise<unknown> {
       return ok({ data: { repository: { pullRequest: pr } } });
     if (query.includes("assignableUsers"))
       return ok({ data: { repository: { assignableUsers: { nodes: Object.values(people) } } } });
+    if (query.includes("suggestedReviewerActors"))
+      return ok({
+        data: {
+          repository: {
+            pullRequest: {
+              suggestedReviewerActors: {
+                nodes: [{ reviewer: {} }, { reviewer: { __typename: "Bot", login: "copilot-pull-request-reviewer" } }],
+              },
+            },
+          },
+        },
+      });
     if (query.includes("teams(first: 100"))
       return ok({
         data: {

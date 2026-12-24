@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { github, graphql } from "@/utils/bridge/bridge";
 import { fresh } from "@/utils/checks/checks";
-import type { Actor } from "@/utils/engine/engine";
+import { isBot, type Actor } from "@/utils/engine/engine";
 import { errorText } from "@/utils/error/error";
 import type { PullRef } from "@/utils/review/review";
 import { cachedList, shelve, shelved } from "@/utils/shelf/shelf";
@@ -69,6 +69,7 @@ export type Manage = {
 };
 
 const ACTOR = "__typename login avatarUrl(size: 64) ... on User { name }";
+const BOT = "__typename login avatarUrl(size: 64)";
 
 const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
@@ -85,7 +86,7 @@ const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
       assignees(first: 20) { nodes { ${ACTOR} } }
       milestone { id number title dueOn }
       closingIssuesReferences(first: 10) { nodes { id number title state stateReason url repository { nameWithOwner } } }
-      reviewRequests(first: 50) { nodes { asCodeOwner requestedReviewer { __typename ... on User { ${ACTOR} } ... on Team { name slug combinedSlug } } } }
+      reviewRequests(first: 50) { nodes { asCodeOwner requestedReviewer { __typename ... on User { ${ACTOR} } ... on Bot { ${BOT} } ... on Team { name slug combinedSlug } } } }
       latestReviews(first: 50) { nodes { author { ${ACTOR} } state } }
       commits(last: 1) { nodes { commit { deployments(last: 10) { nodes { id environment state createdAt latestStatus { state environmentUrl logUrl } } } } } }
     }
@@ -134,9 +135,9 @@ type Raw = {
           asCodeOwner: boolean;
           requestedReviewer:
             | null
-            | ({ __typename: "User" } & NonNullable<Actor>)
+            | ({ __typename: "User" | "Bot" } & NonNullable<Actor>)
             | ({ __typename: "Team" } & Team)
-            | { __typename: "Mannequin" | "Bot" };
+            | { __typename: "Mannequin" };
         }>;
       };
       latestReviews: { nodes: Array<{ author: Actor; state: NonNullable<Reviewer["state"]> }> };
@@ -307,6 +308,22 @@ export function people(ref: PullRef, query: string, onValue: (list: Person[]) =>
   return cachedList(`people:${ref.owner}/${ref.repo}`, DAY, load, onValue);
 }
 
+export function reviewerBots(ref: PullRef, onValue: (list: Person[]) => void) {
+  type R = {
+    repository: { pullRequest: { suggestedReviewerActors: { nodes: Array<{ reviewer: Partial<Person> } | null> } } };
+  };
+  const load = async () => {
+    const data = await graphql<R>(
+      `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { suggestedReviewerActors(first: 50) { nodes { reviewer { ... on Bot { ${BOT} } } } } } } }`,
+      { owner: ref.owner, name: ref.repo, number: ref.number },
+    );
+    return data.repository.pullRequest.suggestedReviewerActors.nodes.flatMap((node): Person[] =>
+      node?.reviewer.login ? [{ ...node.reviewer, login: node.reviewer.login }] : [],
+    );
+  };
+  return cachedList(`reviewer-bots:${ref.owner}/${ref.repo}#${ref.number}`, HOUR, load, onValue);
+}
+
 export function teams(ref: PullRef, query: string, onValue: (list: Team[]) => void) {
   type R = { organization: { teams: { nodes: Team[] } } | null };
   const load = () =>
@@ -395,6 +412,9 @@ export function milestones(ref: PullRef, onValue: (list: Milestone[]) => void) {
 
 const issue = (ref: PullRef) => `/repos/${ref.owner}/${ref.repo}/issues/${ref.number}`;
 const pull = (ref: PullRef) => `/repos/${ref.owner}/${ref.repo}/pulls/${ref.number}`;
+
+/** REST names an app's account by its login and "[bot]", which GraphQL leaves out. */
+export const restLogin = (actor: Person) => (isBot(actor) ? `${actor.login}[bot]` : actor.login);
 
 export const requestReviews = (ref: PullRef, users: string[], teamSlugs: string[] = []) =>
   github("POST", `${pull(ref)}/requested_reviewers`, { reviewers: users, team_reviewers: teamSlugs });

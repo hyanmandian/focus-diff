@@ -15,6 +15,7 @@ describe("first names", () => {
 
   it("says someone when there's nobody to name", () => {
     expect(firstName(null, i18n())).toBe("Someone");
+    expect(firstName({ login: "copilot-pull-request-reviewer" }, i18n())).toBe("Copilot");
   });
 });
 

@@ -543,8 +543,9 @@ impl Worker {
                     tr!("GitHub signed you out", "O GitHub desconectou você")
                 } else if failure.rate_limited() {
                     state.backoff = (state.backoff * 2).clamp(FIRST_BACKOFF, LONGEST_BACKOFF);
-                    state.retry_at = now() + state.backoff;
-                    let minutes = state.backoff / 60_000;
+                    let wait = auth.pause_left("/graphql").map_or(state.backoff, |left| i64::try_from(left.as_millis()).unwrap_or(state.backoff));
+                    state.retry_at = now() + wait;
+                    let minutes = (wait / 60_000).max(1);
                     tr!("GitHub asked Focus Diff to slow down: trying again in {minutes} minutes", "O GitHub pediu para o Focus Diff ir mais devagar: tentando de novo em {minutes} minutos")
                 } else {
                     failure.message

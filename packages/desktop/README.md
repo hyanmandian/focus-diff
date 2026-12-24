@@ -52,3 +52,7 @@ Merging the desktop's release pull request (tagged `desktop-v…`, see the root 
 - `src/components/`, `src/hooks/`, `src/utils/` — the screens and their logic: config, the panel's store (follows Rust's snapshots), GitHub details and review data, AI prompts, actions, the sanitizer, and the sample data (`src/utils/mock/`) for working on the pages in a browser, never part of a build. The screens reach Rust only through a small platform (`src/utils/platform/`): the Tauri one in the app, the sample data's in a browser, and a fake one in unit tests (`src/utils/fake-platform/`: `mockCommands((command, args) => ...)` answers commands, `emit(event, payload)` sends events). `src/locales/` holds their English and Brazilian Portuguese messages.
 - The UI kit, in the same tree: shadcn's components on Base UI (button, tooltip, dialog, sliding-pill, file-icon, mark…) in `src/components/`, `cn` (`src/utils/cn/`), and in `src/styles/` the Mac look's tokens (`tokens.css`), shadcn's variants and the materials (`utilities.css`), a window's base styles (`base.css`) and the screens' styles (`styles.css`). `src/index.css` brings them together; `components.json` is shadcn's config.
 - `tests/` — end-to-end tests of the pages in Chromium and WebKit, on the sample data.
+
+## Acknowledgements
+
+Inspired by [Codiff](https://codiff.dev) ([source](https://github.com/nkzw-tech/codiff)) by Nakazawa Tech.

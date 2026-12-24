@@ -476,6 +476,34 @@ export async function manageRoute(cmd: string, args: Args): Promise<unknown> {
       return ok({ data: { repository: { pullRequest: pr } } });
     if (query.includes("assignableUsers"))
       return ok({ data: { repository: { assignableUsers: { nodes: Object.values(people) } } } });
+    if (query.includes("blame(path:"))
+      return ok({
+        data: {
+          repository: {
+            object: {
+              blame: {
+                ranges: [
+                  {
+                    startingLine: 1,
+                    endingLine: 10_000,
+                    commit: {
+                      oid: "4c1d9e2f0a",
+                      messageHeadline: "Check promo codes against the new total (#1652)",
+                      committedDate: iso(60 * 24 * 40),
+                      url: "https://github.com/acme/web/commit/4c1d9e2f0a",
+                      author: {
+                        name: "Carla Mouse",
+                        avatarUrl: people.carla.avatarUrl,
+                        user: { login: "carla_mouse" },
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      });
     if (query.includes("suggestedReviewerActors"))
       return ok({
         data: {

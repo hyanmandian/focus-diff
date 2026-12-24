@@ -16,6 +16,9 @@ export function permalink(r: Repo, sha: string, path: string, lines?: { start: n
   return `https://github.com/${r.owner}/${r.repo}/blob/${sha}/${segments(path)}${lines && lines.start > 0 ? linesAnchor(lines.start, lines.end) : ""}`;
 }
 
+export const blameLink = (r: Repo, sha: string, path: string) =>
+  `https://github.com/${r.owner}/${r.repo}/blame/${sha}/${segments(path)}`;
+
 export async function sha256(text: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");

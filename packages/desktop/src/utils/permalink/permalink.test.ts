@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { diffLines, diffLink, linesAnchor, permalink, sha256 } from "@/utils/permalink/permalink";
+import { blameLink, diffLines, diffLink, linesAnchor, permalink, sha256 } from "@/utils/permalink/permalink";
 
 const repo = { owner: "acme", repo: "web" };
 
@@ -10,6 +10,7 @@ describe("links to code", () => {
       "https://github.com/acme/web/blob/abc123/src/a%20b.ts#L10-L12",
     );
     expect(permalink(repo, "abc123", "src/a.ts")).toBe("https://github.com/acme/web/blob/abc123/src/a.ts");
+    expect(blameLink(repo, "abc123", "src/a b.ts")).toBe("https://github.com/acme/web/blame/abc123/src/a%20b.ts");
     expect(linesAnchor(4)).toBe("#L4");
   });
 

@@ -140,6 +140,7 @@ export const manage: Dictionary["manage"] = {
   showAllChanges: "Mostrar todas as mudanças",
 
   requestReviewers: "Pedir revisões",
+  bot: "Bot",
   editReviewers: "Editar revisores",
   searchPeople: "Buscar pessoas e times",
   nobodyFound: "Ninguém encontrado.",

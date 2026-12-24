@@ -21,6 +21,7 @@ import { bridge } from "@/utils/bridge/bridge";
 import { cn } from "@/utils/cn/cn";
 import { firstName } from "@/utils/copy/copy";
 import type { Details } from "@/utils/details/details";
+import { COPILOT, isBot } from "@/utils/engine/engine";
 import { errorText } from "@/utils/error/error";
 import { useT } from "@/utils/i18n/i18n";
 import {
@@ -34,6 +35,8 @@ import {
   removeLabel,
   removeReviewRequests,
   requestReviews,
+  restLogin,
+  reviewerBots,
   setMilestone,
   teams as loadTeams,
   type Label,
@@ -144,7 +147,11 @@ function Reviewers({ details, pull, me, onError }: Props) {
   const t = useT();
   const m = pull.manage;
   const change = useChange(pull, onError);
-  const [candidates, setCandidates] = useState<{ people: Person[]; teams: Team[] }>({ people: [], teams: [] });
+  const [candidates, setCandidates] = useState<{ people: Person[]; bots: Person[]; teams: Team[] }>({
+    people: [],
+    bots: [],
+    teams: [],
+  });
   const [loading, setLoading] = useState(false);
   const may = Boolean(m && details.state === "OPEN" && (canTriage(m) || details.viewerDidAuthor));
   const list: Reviewer[] =
@@ -164,6 +171,9 @@ function Reviewers({ details, pull, me, onError }: Props) {
         loadPeople(details, query, (people) => {
           setCandidates((c) => ({ ...c, people }));
         }),
+        reviewerBots(details, (bots) => {
+          setCandidates((c) => ({ ...c, bots }));
+        }),
         m?.orgOwned
           ? loadTeams(details, query, (teams) => {
               setCandidates((c) => ({ ...c, teams }));
@@ -175,7 +185,15 @@ function Reviewers({ details, pull, me, onError }: Props) {
   };
   const requested = new Set(list.filter((r) => r.requested).map((r) => r.key));
   const author = details.author?.login;
+  const known = [...candidates.bots, ...candidates.people, ...list.flatMap((r) => r.actor ?? [])];
+  const canAskAgain = (actor: Person) =>
+    !isBot(actor) || actor.login === COPILOT || candidates.bots.some((bot) => bot.login === actor.login);
   const choices: Choice[] = [
+    ...candidates.bots.map((bot) => ({
+      ...personChoice(bot, requested.has(bot.login)),
+      label: firstName(bot, t),
+      detail: t("manage.bot"),
+    })),
     ...candidates.teams.map((team) => ({
       id: `team:${team.slug}`,
       label: team.name,
@@ -195,10 +213,10 @@ function Reviewers({ details, pull, me, onError }: Props) {
       });
   const toggle = (id: string, on: boolean) => {
     const team = id.startsWith("team:") ? id.slice(5) : null;
-    const users = team ? [] : [id];
+    const person = known.find((p) => p.login === id) ?? null;
+    const users = person ? [restLogin(person)] : [];
     const teamSlugs = team ? [team] : [];
-    const person = candidates.people.find((p) => p.login === id) ?? null;
-    const known = candidates.teams.find((x) => x.slug === team) ?? null;
+    const asked = candidates.teams.find((x) => x.slug === team) ?? null;
     void change(
       (now) => {
         const others = now.reviewers.filter((r) => r.key !== id);
@@ -218,8 +236,8 @@ function Reviewers({ details, pull, me, onError }: Props) {
                 ...now.reviewers,
                 {
                   key: id,
-                  actor: team ? null : person,
-                  team: known,
+                  actor: person,
+                  team: asked,
                   state: null,
                   requested: true,
                   codeOwner: false,
@@ -266,7 +284,7 @@ function Reviewers({ details, pull, me, onError }: Props) {
               >
                 {r.requested && !r.state ? t("review.state.PENDING") : r.state ? t(`review.state.${r.state}`) : ""}
               </span>
-              {may && r.state && !r.requested && r.actor && r.actor.login !== me ? (
+              {may && r.state && !r.requested && r.actor && r.actor.login !== me && canAskAgain(r.actor) ? (
                 <Tooltip>
                   <TooltipTrigger
                     render={

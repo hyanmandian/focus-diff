@@ -67,7 +67,7 @@ const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
       id number title url bodyHTML isDraft state mergeable mergeStateStatus viewerDidAuthor viewerCanUpdate
       baseRefName headRefName headRefOid additions deletions changedFiles createdAt updatedAt reviewDecision
       author { ${ACTOR} }
-      reviewRequests(first: 20) { nodes { requestedReviewer { __typename ... on User { ${ACTOR} } ... on Team { name slug } } } }
+      reviewRequests(first: 20) { nodes { requestedReviewer { __typename ... on User { ${ACTOR} } ... on Bot { login avatarUrl(size: 64) } ... on Team { name slug } } } }
       latestOpinionatedReviews(first: 20) { nodes { author { ${ACTOR} } state } }
       commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 60) { nodes {
         __typename
@@ -128,7 +128,7 @@ type Raw = {
         nodes: Array<{
           requestedReviewer:
             | null
-            | ({ __typename: "User" } & NonNullable<Actor>)
+            | ({ __typename: "User" | "Bot" } & NonNullable<Actor>)
             | { __typename: "Team"; name: string; slug: string };
         }>;
       };

@@ -1,9 +1,11 @@
 import type { EventKind } from "@/utils/config/config";
-import type { Actor, Item } from "@/utils/engine/engine";
+import { COPILOT, type Actor, type Item } from "@/utils/engine/engine";
 import type { T } from "@/utils/i18n/i18n";
 
 export const firstName = (actor: Actor, t: T) =>
-  [actor?.name?.trim().split(/\s+/u)[0], actor?.login].find(Boolean) ?? t("common.someone");
+  actor?.login === COPILOT
+    ? "Copilot"
+    : ([actor?.name?.trim().split(/\s+/u)[0], actor?.login].find(Boolean) ?? t("common.someone"));
 
 export const EVENT_TONES: Record<EventKind, string> = {
   new: "blue",

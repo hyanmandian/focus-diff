@@ -12,5 +12,8 @@ skills-lock.json
 # The store listing text, kept locally
 store/listing.md
 
+# What the app logged, copied here by `npm run errors`
+packages/desktop/logs
+
 # Builds
 dist

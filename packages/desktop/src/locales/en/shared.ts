@@ -47,4 +47,8 @@ export const shared = {
   aiSignedOutMessage: "Sign in once by running {command} in Terminal, then try again.",
   aiOpenSettings: "Open AI Settings",
   aiNotReady: "{provider} isn't set up yet.",
+  crashTitle: "This window ran into a problem",
+  crashMessage: "What happened is saved in a log on this computer. Reloading the window usually sorts it out.",
+  crashReload: "Reload Window",
+  crashLogs: "Show Logs",
 } as const;

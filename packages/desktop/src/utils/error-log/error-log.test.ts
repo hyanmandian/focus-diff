@@ -1,52 +1,58 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-const invoke = vi.hoisted(() => vi.fn<(cmd: string, args: { message: string }) => Promise<void>>(async () => {}));
-vi.mock("@tauri-apps/api/core", () => ({ invoke }));
-
-import { forwardErrors } from "@/utils/error-log/error-log";
+import { forwardErrors, reportRender } from "@/utils/error-log/error-log";
+import { mockCommands, recordCommands } from "@/utils/fake-platform/fake-platform";
 
 const rejected = (reason: unknown) => {
   window.dispatchEvent(Object.assign(new Event("unhandledrejection"), { reason }));
 };
+const failed = (message: string, stack: string) => Object.assign(new Error(message), { stack });
 
-describe("forwardErrors", () => {
+describe("the error log", () => {
   const original = console.error;
   afterEach(() => {
     console.error = original;
-    invoke.mockClear();
   });
 
-  it("sends console errors, uncaught errors and unhandled rejections to the log", () => {
+  it("sends console errors, uncaught errors and unhandled rejections with where they came from", () => {
+    const calls = recordCommands(() => null);
     console.error = vi.fn<typeof console.error>();
     forwardErrors();
-    const failure = new Error("boom");
-    failure.stack = "at here";
-    console.error("Saving failed", failure, { title: "Fix the payroll bug" }, null, 3, true);
+    console.error("Saving failed", failed("boom", "at here"), { title: "Fix the payroll bug" }, null, 3, true);
     window.dispatchEvent(new ErrorEvent("error", { message: "bad thing", filename: "panel.js", lineno: 3 }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "worse", error: failed("worse", "at that") }));
     window.dispatchEvent(new ErrorEvent("error", { message: "ResizeObserver loop completed" }));
-    const why = new Error("lost");
-    why.stack = "at there";
-    rejected(why);
+    rejected(failed("lost", "at there"));
     rejected("plain");
-    const bare = new Error("bare");
-    bare.stack = "";
-    rejected(bare);
+    expect(calls.map((c) => c.fields)).toEqual([
+      { kind: "console", message: "Saving failed Error: boom [object] [null] 3 true", stack: "at here" },
+      { kind: "error", message: "bad thing", stack: "at panel.js:3" },
+      { kind: "error", message: "worse", stack: "at that" },
+      { kind: "rejection", message: "Error: lost", stack: "at there" },
+      { kind: "rejection", message: "plain", stack: "" },
+    ]);
+  });
 
-    expect(invoke.mock.calls.map(([, args]) => args)).toEqual([
-      { message: "Saving failed Error: boom\nat here [object] [null] 3 true" },
-      { message: "bad thing at panel.js:3" },
-      { message: "Unhandled: Error: lost\nat there" },
-      { message: "Unhandled: plain" },
-      { message: "Unhandled: Error: bare" },
+  it("sends what broke a page, and which component", () => {
+    const calls = recordCommands(() => null);
+    reportRender(failed("columns", "at diff"), "\n    at Diffs");
+    const bare = new Error("bare");
+    delete bare.stack;
+    reportRender(bare);
+    expect(calls.map((c) => c.fields)).toEqual([
+      { kind: "render", message: "Error: columns", stack: "at diff\n\n    at Diffs" },
+      { kind: "render", message: "Error: bare", stack: "" },
     ]);
   });
 
   it("never fails when the log can't be written", async () => {
-    console.error = vi.fn<typeof console.error>();
-    invoke.mockRejectedValueOnce(new Error("no app"));
-    forwardErrors();
-    console.error("x");
+    mockCommands(() => {
+      throw new Error("no app");
+    });
+    const unhandled = vi.fn<(e: Event) => void>();
+    window.addEventListener("unhandledrejection", unhandled);
+    reportRender("x");
     await Promise.resolve();
-    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 });

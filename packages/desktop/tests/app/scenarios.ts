@@ -124,7 +124,7 @@ async function probe(run: Run, label: string): Promise<string> {
   probes += 1;
   const tag = `PROBE${probes}`;
   await send(
-    `eval ${label} window.__TAURI_INTERNALS__.invoke("log",{message:"${tag} "+JSON.stringify(document.body.innerText)})`,
+    `eval ${label} window.__TAURI_INTERNALS__.invoke("report_error",{kind:"console",stack:"",message:"${tag} "+JSON.stringify(document.body.innerText)})`,
   );
   const said = await until(() => new RegExp(`${tag} (".*")`, "u").exec(run.err)?.[1], 10_000);
   const parsed: unknown = said ? JSON.parse(said) : "";
@@ -215,7 +215,7 @@ async function scenarios() {
   const panel = await settled(run, "panel", signIn);
   check("the panel asks to sign in when nobody is", signIn(panel), panel);
   await send(
-    `eval panel window.__TAURI_INTERNALS__.invoke("open_review",{id:"PR_x",repo:"acme/web",number:1,title:"#1",teams:[],queue:null,from:null}).then(()=>window.__TAURI_INTERNALS__.invoke("log",{message:"REVIEW OPENED"}))`,
+    `eval panel window.__TAURI_INTERNALS__.invoke("open_review",{id:"PR_x",repo:"acme/web",number:1,title:"#1",teams:[],queue:null,from:null}).then(()=>window.__TAURI_INTERNALS__.invoke("report_error",{kind:"console",message:"REVIEW OPENED",stack:""}))`,
   );
   check(
     "opens a pull request from the panel without freezing",

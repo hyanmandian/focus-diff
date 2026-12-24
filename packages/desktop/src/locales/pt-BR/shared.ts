@@ -50,4 +50,8 @@ export const shared: Dictionary["shared"] = {
   aiSignedOutMessage: "Entre uma vez rodando {command} no Terminal e tente de novo.",
   aiOpenSettings: "Abrir Ajustes de IA",
   aiNotReady: "O {provider} ainda não está configurado.",
+  crashTitle: "Esta janela teve um problema",
+  crashMessage: "O que aconteceu ficou salvo em um log neste computador. Recarregar a janela costuma resolver.",
+  crashReload: "Recarregar janela",
+  crashLogs: "Mostrar logs",
 };

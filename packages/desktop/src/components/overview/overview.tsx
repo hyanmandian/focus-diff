@@ -2,77 +2,38 @@ import { ArrowDown, ArrowDownToLine, ArrowLeft, Check, Copy, Loader2, Pencil, Sq
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AiAnswer } from "@/components/ai-answer/ai-answer";
+import { ArtifactsSection } from "@/components/artifacts/artifacts";
 import { AskAi } from "@/components/ask-ai/ask-ai";
 import { Face } from "@/components/avatar/avatar";
 import { Button } from "@/components/button/button";
 import { Checks } from "@/components/checks/checks";
 import { CommitsSection } from "@/components/commits/commits";
 import { MergeBox } from "@/components/merge-box/merge-box";
+import { Prose } from "@/components/prose/prose";
 import { PullState } from "@/components/pull-state/pull-state";
 import { ACTIONS, CommentMenu, ReactionList, ReactionPicker, useReactions } from "@/components/said/said";
 import { Sidebar } from "@/components/sidebar/sidebar";
 import { StackCard } from "@/components/stack-card/stack-card";
 import { Composer, ThreadView } from "@/components/thread/thread";
 import { TimelineRow } from "@/components/timeline/timeline";
-import { openViewer } from "@/components/viewer/viewer";
 import { Windowed } from "@/components/windowed/windowed";
 import { copyText, useConversationApi } from "@/hooks/use-conversation/use-conversation";
 import type { Pull } from "@/hooks/use-pull/use-pull";
 import type { Stack } from "@/hooks/use-stack/use-stack";
 import { PROVIDERS, type AiReview } from "@/utils/ai/ai";
-import { bridge } from "@/utils/bridge/bridge";
 import { cn } from "@/utils/cn/cn";
 import type { Range } from "@/utils/commits/commits";
 import type { Config } from "@/utils/config/config";
 import type { Conversation, ConversationEntry } from "@/utils/conversation/conversation";
 import { firstName } from "@/utils/copy/copy";
 import type { Details, Entry } from "@/utils/details/details";
-import { useDiagrams } from "@/utils/diagrams/diagrams";
 import { errorText } from "@/utils/error/error";
 import { useT } from "@/utils/i18n/i18n";
 import type { Thread } from "@/utils/review/review";
-import { leadsElsewhere, sanitize } from "@/utils/sanitize/sanitize";
 import type { StackPull } from "@/utils/stack/stack";
 import { inOrder } from "@/utils/timeline/timeline";
 import { typed } from "@/utils/typing/typing";
 import { quote } from "@/utils/writing/writing";
-
-function Html({ html, className }: { html: string; className?: string | undefined }) {
-  const t = useT();
-  const clean = sanitize(html);
-  const ref = useRef<HTMLDivElement>(null);
-  useDiagrams(ref, clean);
-  if (!clean.trim()) return <p className="text-body text-muted-foreground italic">{t("review.noDescription")}</p>;
-  return (
-    <div
-      ref={ref}
-      role="presentation"
-      className={cn(
-        "selectable prose-sm text-body leading-(--type-reading-leading) break-words [&>:first-child]:mt-0 [&>:last-child]:mb-0",
-        "[&_a]:text-link [&_a]:underline [&_a]:decoration-link/40 [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
-        "[&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-callout [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0",
-        "[&_h1]:text-title3 [&_h1]:font-semibold [&_h2]:text-headline [&_h2]:font-bold [&_h3]:font-semibold [&_img]:max-w-full [&_img]:cursor-zoom-in [&_img]:rounded-md [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_video]:my-2 [&_video]:max-h-[70vh] [&_video]:max-w-full [&_video]:rounded-lg [&_video]:bg-black",
-        "[&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:px-2 [&_th]:border [&_th]:px-2",
-        className,
-      )}
-      onClick={(e) => {
-        const target = e.target instanceof Element && e.target;
-        const picture = target && target.closest("img");
-        if (picture && !leadsElsewhere(picture)) {
-          e.preventDefault();
-          openViewer({ src: picture.src, alt: picture.alt });
-          return;
-        }
-        const link = target && target.closest<HTMLAnchorElement>("a[href]");
-        if (link) {
-          e.preventDefault();
-          void bridge.openUrl(link.href);
-        }
-      }}
-      dangerouslySetInnerHTML={{ __html: clean }}
-    />
-  );
-}
 
 const REVIEW_STATE = {
   APPROVED: "text-success",
@@ -289,7 +250,7 @@ function Words({
         />
       </div>
     );
-  return html.trim() ? <Html html={html} className={className} /> : null;
+  return html.trim() ? <Prose html={html} className={className} /> : null;
 }
 
 type Said = Entry & Partial<ConversationEntry>;
@@ -397,7 +358,7 @@ function EntryView({
           ) : (
             <div key={key} className="mt-2 rounded-lg border p-2">
               <Where path={c.path} line={c.line} onJump={onJump} />
-              <Html html={c.html} />
+              <Prose html={c.html} />
             </div>
           ),
         )}
@@ -517,7 +478,7 @@ function Description({ details, conversation }: { details: Details; conversation
           }}
         />
       ) : (
-        <Html html={html} />
+        <Prose html={html} />
       )}
       <ReactionList reactions={reactions} canReact={Boolean(api && conversation?.canReact)} onToggle={toggle} />
     </section>
@@ -604,6 +565,7 @@ export function Overview({
         <Heading details={details} />
         {stack && onPickStack ? <StackCard stack={stack} onPick={onPickStack} /> : null}
         <Description details={details} conversation={conversation} />
+        <ArtifactsSection details={details} />
         <MergeBox details={details} pull={pull} />
         <Checks pr={details} pull={pull} hasFile={hasFile} onJump={onJump} say={say} />
         <CommitsSection pull={pull} onOpen={onOpenRange} />

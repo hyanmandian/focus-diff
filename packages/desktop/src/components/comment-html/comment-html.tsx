@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 
 import { openViewer } from "@/components/viewer/viewer";
 import { bridge } from "@/utils/bridge/bridge";
@@ -27,14 +27,17 @@ export function CommentHtml({
   html,
   base,
   className,
+  empty,
 }: {
   html: string;
   base?: string[] | undefined;
   className?: string | undefined;
+  empty?: ReactNode;
 }) {
   const clean = sanitize(html, base);
   const ref = useRef<HTMLDivElement>(null);
   useDiagrams(ref, clean);
+  if (empty && !clean.trim()) return empty;
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only catches clicks bubbling from the links inside, which the keyboard reaches and activates itself.
     <div

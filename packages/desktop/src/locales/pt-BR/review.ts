@@ -333,4 +333,8 @@ export const review: Dictionary["review"] = {
   "stackStanding.REVIEW_REQUIRED": "A revisar",
   nextInStack: "Próximo na stack",
   nextInStackLabel: "Próximo na stack: #{number} {title}",
+  artifacts: "Artifacts",
+  artifactOutdated: "Commit anterior",
+  artifactPrevious: "Artifact anterior",
+  artifactNext: "Próximo artifact",
 };

@@ -673,8 +673,19 @@ fn spare_ready(app: AppHandle, window: tauri::WebviewWindow) {
 
 static REVIEW_COUNTER: AtomicU64 = AtomicU64::new(0);
 
+fn stays_in_the_app(to: &tauri::Url) -> bool {
+    !matches!(to.scheme(), "http" | "https") || matches!(to.host_str(), Some("tauri.localhost" | "localhost"))
+}
+
 fn review_builder<'a>(app: &'a AppHandle, label: &str, url: String, title: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
-    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into())).title(title).min_inner_size(900.0, 480.0);
+    let opener = app.clone();
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into())).title(title).min_inner_size(900.0, 480.0).on_navigation(move |to| {
+        let stays = stays_in_the_app(to);
+        if !stays {
+            let _ = open_url(opener.clone(), to.to_string());
+        }
+        stays
+    });
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
     builder
@@ -1503,7 +1514,14 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{answer, app_link};
+    use super::{answer, app_link, stays_in_the_app};
+
+    #[test]
+    fn only_the_apps_own_pages_open_in_its_windows() {
+        let stays = |url: &str| stays_in_the_app(&url.parse().unwrap());
+        assert!(stays("tauri://localhost/review.html?id=1") && stays("http://tauri.localhost/review.html") && stays("about:srcdoc"));
+        assert!(!stays("https://example.com/") && !stays("https://localhost.example.com/") && !stays("http://127.0.0.1/"));
+    }
 
     #[test]
     fn a_failing_request_is_answered() {

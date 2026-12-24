@@ -17,6 +17,7 @@ import { Sidebar } from "@/components/sidebar/sidebar";
 import { StackCard } from "@/components/stack-card/stack-card";
 import { Composer, ThreadView } from "@/components/thread/thread";
 import { TimelineRow } from "@/components/timeline/timeline";
+import { ToggleGroup, ToggleGroupItem } from "@/components/toggle-group/toggle-group";
 import { Windowed } from "@/components/windowed/windowed";
 import { copyText, useConversationApi } from "@/hooks/use-conversation/use-conversation";
 import type { Pull } from "@/hooks/use-pull/use-pull";
@@ -265,6 +266,20 @@ function partsOf(entry: Said, byComment: Map<string, Thread>) {
   });
 }
 
+const ONLY = ["all", "unresolved", "mine"] as const;
+type Only = (typeof ONLY)[number];
+
+const wanted = (thread: Thread | null, only: Only, me: string | null) =>
+  only === "all" ||
+  (thread !== null && (only === "unresolved" ? !thread.resolved : thread.comments.some((c) => c.author?.login === me)));
+
+const isMine = (entry: Said, me: string | null) => me !== null && entry.author?.login === me;
+
+const inFilter = (entry: Said, byComment: Map<string, Thread>, only: Only, me: string | null) =>
+  only === "all" ||
+  (only === "mine" && isMine(entry, me)) ||
+  partsOf(entry, byComment).some(({ thread }) => wanted(thread, only, me));
+
 const saysNothing = (entry: Said, byComment: Map<string, Thread>) =>
   entry.kind === "review" &&
   entry.state === "COMMENTED" &&
@@ -274,6 +289,8 @@ const saysNothing = (entry: Said, byComment: Map<string, Thread>) =>
 function EntryView({
   entry,
   byComment,
+  only,
+  me,
   onJump,
   onReply,
   onResolve,
@@ -281,6 +298,8 @@ function EntryView({
 }: {
   entry: Said;
   byComment: Map<string, Thread>;
+  only: Only;
+  me: string | null;
   onQuote: (text: string) => void;
 } & Pick<Props, "onJump" | "onReply" | "onResolve">) {
   const t = useT();
@@ -288,7 +307,8 @@ function EntryView({
   const [editing, setEditing] = useState(() => typed(`edit:${entry.id}`) !== null);
   const [reactions, toggle] = useReactions(entry.id, entry.reactions ?? []);
   const words = entry.body;
-  const parts = partsOf(entry, byComment);
+  const whole = only === "mine" && isMine(entry, me);
+  const parts = partsOf(entry, byComment).filter(({ thread }) => whole || wanted(thread, only, me));
   const said = entry.kind === "comment" || entry.html.trim() || editing;
   return (
     <article className="group/said -m-2 flex scroll-mt-16 gap-2.5 rounded-[10px] p-2">
@@ -521,18 +541,20 @@ export function Overview({
     () => new Map(threads.flatMap((thread) => thread.comments.map((c) => [c.id, thread] as const))),
     [threads],
   );
+  const [only, setOnly] = useState<Only>("all");
   const items = useMemo(
     () =>
       inOrder(
-        entries.filter((entry) => !saysNothing(entry, byComment)),
-        pull.events,
+        entries.filter((entry) => !saysNothing(entry, byComment) && inFilter(entry, byComment, only, me)),
+        only === "all" ? pull.events : [],
       ).map((value) => ({
         key: value.kind === "entry" ? value.entry.id : value.event.id,
         value,
         estimate: ESTIMATE[value.kind],
       })),
-    [entries, byComment, pull.events],
+    [entries, byComment, pull.events, only, me],
   );
+  const unresolved = useMemo(() => threads.filter((thread) => !thread.resolved).length, [threads]);
   const [landed, setLanded] = useState<{ id: string } | null>(null);
   const lit = useRef<{ id: string } | null>(null);
   useEffect(() => {
@@ -593,7 +615,26 @@ export function Overview({
               </Button>
             ) : null}
           </div>
-          {pull.older ? (
+          {entries.length > 1 ? (
+            <ToggleGroup
+              variant="outline"
+              size="sm"
+              value={[only]}
+              onValueChange={(value: string[]) => {
+                const next = ONLY.find((o) => o === value[0]);
+                if (next) setOnly(next);
+              }}
+              aria-label={t("review.filterConversation")}
+            >
+              {ONLY.map((value) => (
+                <ToggleGroupItem key={value} value={value}>
+                  {t(`review.only.${value}`)}
+                  {value === "unresolved" && unresolved > 0 ? <span className="tabular-nums">{unresolved}</span> : null}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          ) : null}
+          {pull.older && only === "all" ? (
             <Button
               variant="ghost"
               className="self-start text-muted-foreground"
@@ -615,6 +656,8 @@ export function Overview({
                   <EntryView
                     entry={item.entry}
                     byComment={byComment}
+                    only={only}
+                    me={me}
                     onJump={onJump}
                     onReply={onReply}
                     onResolve={onResolve}
@@ -624,12 +667,13 @@ export function Overview({
               }
             </Windowed>
           ) : (
-            <p className="text-body text-muted-foreground">{t("review.noConversation")}</p>
+            <p className="text-body text-muted-foreground">{t(`review.nothing.${only}`)}</p>
           )}
           <AddComment
             pull={details.id}
             onComment={async (body) => {
               const id = await onComment(body);
+              setOnly("all");
               setLanded(id ? { id } : null);
               return id;
             }}

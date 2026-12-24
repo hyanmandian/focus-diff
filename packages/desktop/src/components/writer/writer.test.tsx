@@ -57,7 +57,7 @@ function Field({ api = apiFor(), initial = "", ...props }: FieldProps) {
   );
 }
 
-const field = () => screen.getByRole<HTMLTextAreaElement>("combobox", { name: "Comment" });
+const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Comment" });
 const valueNow = () => screen.getByTestId("value").textContent;
 const nextFrame = () =>
   act(
@@ -238,7 +238,7 @@ describe("MarkdownField", () => {
       await user.keyboard("{End}@an");
       const list = screen.getByRole("listbox", { name: "People to mention" });
       expect(list.textContent).toContain("Bruno Mouse");
-      expect(field().getAttribute("aria-expanded")).toBe("true");
+      expect(field().getAttribute("aria-controls")).not.toBeNull();
       await act(async () => {
         more.resolve([{ login: "anabel", name: "Anabel" }]);
         await more.promise;

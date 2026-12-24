@@ -176,10 +176,10 @@ export function MarkdownField({
   placeholder: string;
   rows?: number;
   onSubmit: () => void;
-  onCancel: () => void;
+  onCancel?: (() => void) | undefined;
   suggestion?: string[] | null | undefined;
   base?: string[] | undefined;
-  autoFocus?: boolean;
+  autoFocus?: boolean | undefined;
 }) {
   const t = useT();
   const api = useConversationApi();
@@ -499,10 +499,7 @@ export function MarkdownField({
               rows={rows}
               value={value}
               placeholder={placeholder}
-              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a text field that completes as you type is a combobox (WAI-ARIA's pattern); no HTML element is both.
-              role="combobox"
               aria-autocomplete="list"
-              aria-expanded={open}
               aria-controls={open ? listId : undefined}
               aria-activedescendant={open ? `${listId}-${active}` : undefined}
               aria-describedby={`${id}-hint`}
@@ -542,7 +539,8 @@ export function MarkdownField({
                   onSubmit();
                 } else if (e.key === "Escape") {
                   e.stopPropagation();
-                  onCancel();
+                  if (onCancel) onCancel();
+                  else e.currentTarget.blur();
                 } else if (mod && !e.shiftKey && !e.altKey && ["b", "i", "e", "k"].includes(e.key.toLowerCase())) {
                   e.preventDefault();
                   const { selectionStart: start, selectionEnd: end } = e.currentTarget;
@@ -588,7 +586,7 @@ export function MarkdownField({
             {open ? (
               <ul
                 id={listId}
-                // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- the combobox's popup (WAI-ARIA's pattern): a <select> can't sit under a text field.
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- what completes the text, as you type: a <select> can't sit under a text field.
                 role="listbox"
                 aria-label={
                   token?.kind === "mention"

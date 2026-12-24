@@ -218,11 +218,11 @@ test("selecting lines opens the comment box, to comment or to ask", async ({ pag
 
   const kinds = page.getByRole("tablist", { name: "On lines 12–14" });
   await expect(kinds.getByRole("tab", { name: "Comment" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("combobox", { name: "Your comment for the author" })).toBeFocused();
+  await expect(page.getByRole("textbox", { name: "Your comment for the author" })).toBeFocused();
 
   await kinds.getByRole("tab", { name: "Ask Claude Code" }).click();
   await expect(kinds.getByRole("tab", { name: "Ask Claude Code" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("combobox", { name: "Your comment for the author" })).toBeHidden();
+  await expect(page.getByRole("textbox", { name: "Your comment for the author" })).toBeHidden();
 
   await kinds.getByRole("tab", { name: "Comment" }).click();
   await page.getByRole("button", { name: "Close", exact: true }).click();
@@ -232,7 +232,7 @@ test("selecting lines opens the comment box, to comment or to ask", async ({ pag
 test("writes a comment with an @mention and an emoji, and keeps it for the review", async ({ page }) => {
   await openDiff(page);
   await page.getByRole("button", { name: "Comment on src/checkout/cart.ts" }).click();
-  const box = page.getByRole("combobox", { name: "Your comment for the author" });
+  const box = page.getByRole("textbox", { name: "Your comment for the author" });
   await expect(box).toBeFocused();
 
   await box.pressSequentially("Thanks @bru");

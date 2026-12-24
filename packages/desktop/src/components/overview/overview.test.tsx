@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vite-plus/test";
 
 import { Overview } from "@/components/overview/overview";
@@ -68,29 +68,36 @@ vi.mock("@/components/said/said", () => ({
     </>
   ),
 }));
-vi.mock("@/components/thread/thread", () => ({
-  Composer: ({
-    placeholder,
-    initial,
-    onSubmit,
-    onCancel,
-  }: {
-    placeholder: string;
-    initial?: string;
-    onSubmit: (body: string) => Promise<void>;
-    onCancel: () => void;
-  }) => (
+function ComposerStub({
+  placeholder,
+  initial = "",
+  onSubmit,
+  onCancel,
+}: {
+  placeholder: string;
+  initial?: string;
+  onSubmit: (body: string) => Promise<void>;
+  onCancel?: () => void;
+}) {
+  const [given, setGiven] = useState(initial);
+  if (initial && initial !== given) setGiven(initial);
+  return (
     <fieldset aria-label={placeholder}>
-      <pre>{initial}</pre>
+      <pre>{given}</pre>
       <input aria-label="Draft" />
       <button type="button" onClick={() => void onSubmit("Written")}>
         Send
       </button>
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
+      {onCancel ? (
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      ) : null}
     </fieldset>
-  ),
+  );
+}
+vi.mock("@/components/thread/thread", () => ({
+  Composer: (given: ComponentProps<typeof ComposerStub>) => <ComposerStub {...given} />,
   ThreadView: (given: ComponentProps<typeof ThreadView>) => ThreadStub(given),
 }));
 
@@ -365,7 +372,7 @@ describe("the description", () => {
     expect(screen.queryByRole("group", { name: "Comment" })).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Edit description" }));
-    await user.click(screen.getByRole("button", { name: "Send" }));
+    await user.click(within(screen.getByRole("group", { name: "Comment" })).getByRole("button", { name: "Send" }));
     expect(talk.editDescription).toHaveBeenCalledWith("Written");
     expect(screen.queryByRole("group", { name: "Comment" })).toBeNull();
   });
@@ -514,14 +521,13 @@ describe("the conversation", () => {
     expect(box.querySelector("pre")?.textContent).toBe("> Said C1\n\n");
     await user.click(within(box).getByRole("button", { name: "Send" }));
     expect(p.onComment).toHaveBeenCalledWith("Written");
-    expect(screen.getByRole("button", { name: "Add Comment" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Comment on this pull request" })).not.toBe(box);
   });
 
   it("keeps what's being written when a quote comes in", async () => {
     const mine = comment("C1", 5, { canEdit: true, canReact: true });
     show({ conversation: conversation([mine]) }, api());
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Add Comment" }));
     const box = () => screen.getByRole("group", { name: "Comment on this pull request" });
     await user.type(within(box()).getByRole("textbox", { name: "Draft" }), "So far");
     await user.click(within(screen.getByRole("article")).getByRole("button", { name: "Quote reply" }));
@@ -562,18 +568,9 @@ describe("the conversation", () => {
 });
 
 describe("adding a comment", () => {
-  it("opens the box when asked and closes it on cancel", async () => {
-    show();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Add Comment" }));
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("button", { name: "Add Comment" })).toBeTruthy();
-  });
-
   it("stays where it is when GitHub doesn't say where the comment is", async () => {
     const p = show();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Add Comment" }));
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(p.onComment).toHaveBeenCalledWith("Written");
     expect(scrolled).not.toHaveBeenCalled();
@@ -584,7 +581,6 @@ describe("adding a comment", () => {
     vi.useFakeTimers();
     const onComment = vi.fn<Props["onComment"]>(() => Promise.resolve("C_later"));
     const p = show({ onComment });
-    fireEvent.click(screen.getByRole("button", { name: "Add Comment" }));
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await act(() => Promise.resolve());
     expect(scrolled).not.toHaveBeenCalled();
@@ -599,7 +595,6 @@ describe("adding a comment", () => {
     const onComment = vi.fn<Props["onComment"]>(() => Promise.resolve("C_new"));
     const p = show({ conversation: conversation([comment("C1", 10)]), onComment });
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Add Comment" }));
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(lit).not.toHaveBeenCalled();
 
@@ -622,7 +617,6 @@ describe("adding a comment", () => {
     const onComment = vi.fn<Props["onComment"]>(() => Promise.resolve("C1"));
     show({ conversation: conversation([comment("C1", 10)]), onComment });
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Add Comment" }));
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(scrolled).toHaveBeenLastCalledWith({ behavior: "auto", block: "center" });
     expect(lit.mock.calls[0]?.[1]).toMatchObject({ delay: 0 });

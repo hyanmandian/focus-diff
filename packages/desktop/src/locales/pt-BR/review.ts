@@ -124,7 +124,6 @@ export const review: Dictionary["review"] = {
   openedBy: "{who} abriu {ago}",
   conversation: "Conversa",
   noConversation: "Nenhuma conversa ainda.",
-  addComment: "Adicionar comentário",
   commentOnPull: "Comente neste pull request",
   atAGlance: "Resumo",
   reviewers: "Revisores",

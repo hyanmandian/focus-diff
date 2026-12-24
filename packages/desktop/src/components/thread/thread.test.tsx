@@ -81,7 +81,7 @@ function rust() {
 }
 
 const suggestOffered = () => screen.queryByRole("button", { name: /Suggest/u });
-const box = (name: string | RegExp) => screen.getByRole<HTMLTextAreaElement>("combobox", { name });
+const box = (name: string | RegExp) => screen.getByRole<HTMLTextAreaElement>("textbox", { name });
 
 beforeEach(() => {
   fakeOs.mac = false;
@@ -138,6 +138,31 @@ const tab = (name: string | RegExp) => screen.getByRole("tab", { name });
 const question = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your question about these lines" });
 
 describe("Composer", () => {
+  it("stays put without a way to cancel, takes a quote and gives the focus back on Escape", async () => {
+    const user = userEvent.setup();
+    const writing = (initial: string) => (
+      <Composer
+        keep="comment:t"
+        placeholder="Comment"
+        submitLabel="Send"
+        initial={initial}
+        autoFocus={initial !== ""}
+        onSubmit={nothing}
+      />
+    );
+    const { rerender } = render(writing(""));
+    const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Comment" });
+    expect(document.activeElement).not.toBe(field);
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    rerender(writing("> Said\n\n"));
+    rerender(writing(""));
+    expect(field.value).toBe("> Said\n\n");
+    expect(document.activeElement).toBe(field);
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).not.toBe(field);
+    expect(field.value).toBe("> Said\n\n");
+  });
+
   it("asks for something to be written first", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn<(body: string) => void>();
@@ -326,7 +351,7 @@ describe("ThreadView", () => {
     await user.click(screen.getAllByRole("button", { name: "Reply" }).at(-1)!);
     expect(onReply).toHaveBeenCalledWith("Agreed");
     await waitFor(() => {
-      expect(screen.queryByRole("combobox")).toBeNull();
+      expect(screen.queryByRole("textbox")).toBeNull();
     });
 
     await user.click(screen.getByRole("button", { name: "Reply" }));
@@ -334,12 +359,12 @@ describe("ThreadView", () => {
     await user.click(screen.getByRole("button", { name: "Add to Review" }));
     expect(api.replyLater).toHaveBeenCalledWith(thread, "Later");
     await waitFor(() => {
-      expect(screen.queryByRole("combobox")).toBeNull();
+      expect(screen.queryByRole("textbox")).toBeNull();
     });
 
     await user.click(screen.getByRole("button", { name: "Reply" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("only replies now outside a review window", async () => {
@@ -379,7 +404,7 @@ describe("ThreadView", () => {
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
     expect(box("Comment").value).toBe("Use a map\nhere");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
 
     await user.click(first!);
     await user.click(screen.getByRole("menuitem", { name: "Edit" }));
@@ -387,7 +412,7 @@ describe("ThreadView", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(api.editComment).toHaveBeenCalledWith(mine, "Use a map\nhere!");
     await waitFor(() => {
-      expect(screen.queryByRole("combobox")).toBeNull();
+      expect(screen.queryByRole("textbox")).toBeNull();
     });
 
     await user.click(first!);

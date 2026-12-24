@@ -113,7 +113,6 @@ export const review = {
   openedBy: "{who} opened it {ago}",
   conversation: "Conversation",
   noConversation: "No conversation yet.",
-  addComment: "Add Comment",
   commentOnPull: "Comment on this pull request",
   atAGlance: "At a glance",
   reviewers: "Reviewers",

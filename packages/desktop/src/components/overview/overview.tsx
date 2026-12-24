@@ -1,15 +1,5 @@
-import {
-  ArrowDown,
-  ArrowDownToLine,
-  ArrowLeft,
-  Check,
-  Copy,
-  Loader2,
-  MessageSquarePlus,
-  Pencil,
-  Square,
-} from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowDownToLine, ArrowLeft, Check, Copy, Loader2, Pencil, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AiAnswer } from "@/components/ai-answer/ai-answer";
 import { AskAi } from "@/components/ask-ai/ask-ai";
@@ -245,34 +235,23 @@ function AddComment({
   onQuoted: () => void;
 }) {
   const t = useT();
-  const keep = `comment:${pull}`;
-  const [open, setOpen] = useState(() => typed(keep) !== null);
-  return open || quoted !== null ? (
+  const [sent, setSent] = useState(0);
+  useEffect(() => {
+    if (quoted !== null) onQuoted();
+  }, [quoted, onQuoted]);
+  return (
     <Composer
+      key={sent}
       placeholder={t("review.commentOnPull")}
       submitLabel={t("review.comment")}
       initial={quoted ?? ""}
-      keep={keep}
+      keep={`comment:${pull}`}
+      autoFocus={quoted !== null}
       onSubmit={async (body) => {
         await onComment(body);
-        setOpen(false);
-        onQuoted();
-      }}
-      onCancel={() => {
-        setOpen(false);
-        onQuoted();
+        setSent((n) => n + 1);
       }}
     />
-  ) : (
-    <Button
-      variant="outline"
-      className="self-start"
-      onClick={() => {
-        setOpen(true);
-      }}
-    >
-      <MessageSquarePlus /> {t("review.addComment")}
-    </Button>
   );
 }
 
@@ -568,6 +547,9 @@ export function Overview({
 }: Props) {
   const t = useT();
   const [quoted, setQuoted] = useState<string | null>(null);
+  const clearQuote = useCallback(() => {
+    setQuoted(null);
+  }, []);
   const entries: Said[] = conversation?.entries ?? details.entries;
   const byComment = useMemo(
     () => new Map(threads.flatMap((thread) => thread.comments.map((c) => [c.id, thread] as const))),
@@ -685,9 +667,7 @@ export function Overview({
               return id;
             }}
             quoted={quoted}
-            onQuoted={() => {
-              setQuoted(null);
-            }}
+            onQuoted={clearQuote}
           />
         </section>
       </div>

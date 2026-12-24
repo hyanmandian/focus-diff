@@ -213,6 +213,7 @@ describe("loading conversations", () => {
         edited: false,
         reactions: [],
         authorId: 42,
+        hidden: null,
       },
     ]);
     expect(threads[1]!.comments[0]).toMatchObject({ pending: true, edited: true, authorId: null });

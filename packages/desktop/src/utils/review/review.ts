@@ -1,5 +1,13 @@
 import { github, graphql } from "@/utils/bridge/bridge";
-import { COMMENT_FIELDS, moreComments, toReactions, type RawComment, type Reaction } from "@/utils/comments/comments";
+import {
+  COMMENT_FIELDS,
+  moreComments,
+  toHidden,
+  toReactions,
+  type Hidden,
+  type RawComment,
+  type Reaction,
+} from "@/utils/comments/comments";
 import type { Details } from "@/utils/details/details";
 import type { Actor } from "@/utils/engine/engine";
 import { i18n } from "@/utils/i18n/i18n";
@@ -29,6 +37,7 @@ export type ThreadComment = {
   edited?: boolean;
   reactions?: Reaction[];
   authorId?: number | null | undefined;
+  hidden?: Hidden | null;
 };
 export type Thread = {
   id: string;
@@ -129,6 +138,7 @@ const toComment = (c: RawComment): ThreadComment => ({
   edited: Boolean(c.lastEditedAt),
   reactions: toReactions(c.reactionGroups),
   authorId: c.author?.databaseId ?? null,
+  hidden: toHidden(c),
 });
 
 // GitHub charges for the most a query could return, not for what it does: 100 threads of 100 comments cost 102 points of the 5,000 an hour, these cost 6.

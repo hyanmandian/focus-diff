@@ -20,6 +20,7 @@ import { Face } from "@/components/avatar/avatar";
 import { ButtonGroup } from "@/components/button-group/button-group";
 import { Button } from "@/components/button/button";
 import { CommentHtml } from "@/components/comment-html/comment-html";
+import { Hidden } from "@/components/hidden/hidden";
 import { ACTIONS, CommentMenu, ReactionList, ReactionPicker, useReactions } from "@/components/said/said";
 import { SlidingPill } from "@/components/sliding-pill/sliding-pill";
 import { SuggestionActions } from "@/components/suggestion/suggestion";
@@ -194,27 +195,29 @@ function CommentView({
             </span>
           ) : null}
         </div>
-        {editing && api ? (
-          <div className="mt-1">
-            <Composer
-              placeholder={t("review.commentPlaceholder")}
-              submitLabel={t("review.save")}
-              initial={body}
-              keep={`edit:${comment.id}`}
-              onSubmit={async (text) => {
-                await api.editComment(comment, text);
-                setEditing(false);
-              }}
-              onCancel={() => {
-                setEditing(false);
-              }}
-            />
-          </div>
-        ) : (
-          <CommentHtml html={comment.html} />
-        )}
-        <SuggestionActions thread={thread} comment={comment} />
-        <ReactionList reactions={reactions} canReact={Boolean(api && comment.canReact)} onToggle={toggle} />
+        <Hidden reason={editing ? null : comment.hidden} author={comment.author}>
+          {editing && api ? (
+            <div className="mt-1">
+              <Composer
+                placeholder={t("review.commentPlaceholder")}
+                submitLabel={t("review.save")}
+                initial={body}
+                keep={`edit:${comment.id}`}
+                onSubmit={async (text) => {
+                  await api.editComment(comment, text);
+                  setEditing(false);
+                }}
+                onCancel={() => {
+                  setEditing(false);
+                }}
+              />
+            </div>
+          ) : (
+            <CommentHtml html={comment.html} />
+          )}
+          <SuggestionActions thread={thread} comment={comment} />
+          <ReactionList reactions={reactions} canReact={Boolean(api && comment.canReact)} onToggle={toggle} />
+        </Hidden>
       </div>
     </div>
   );

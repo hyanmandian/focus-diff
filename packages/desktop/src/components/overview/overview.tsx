@@ -8,6 +8,7 @@ import { Face } from "@/components/avatar/avatar";
 import { Button } from "@/components/button/button";
 import { Checks } from "@/components/checks/checks";
 import { CommitsSection } from "@/components/commits/commits";
+import { Hidden } from "@/components/hidden/hidden";
 import { MergeBox } from "@/components/merge-box/merge-box";
 import { Prose } from "@/components/prose/prose";
 import { PullState } from "@/components/pull-state/pull-state";
@@ -328,22 +329,24 @@ function EntryView({
             </span>
           ) : null}
         </div>
-        <Words
-          html={entry.html}
-          body={entry.body}
-          editing={editing}
-          keep={`edit:${entry.id}`}
-          className="mt-1"
-          onSave={async (body) => {
-            await api?.editEntry(entry.kind, entry.id, body);
-          }}
-          onDone={() => {
-            setEditing(false);
-          }}
-        />
-        {said ? (
-          <ReactionList reactions={reactions} canReact={Boolean(api && entry.canReact)} onToggle={toggle} />
-        ) : null}
+        <Hidden reason={said && !editing ? entry.hidden : null} author={entry.author}>
+          <Words
+            html={entry.html}
+            body={entry.body}
+            editing={editing}
+            keep={`edit:${entry.id}`}
+            className="mt-1"
+            onSave={async (body) => {
+              await api?.editEntry(entry.kind, entry.id, body);
+            }}
+            onDone={() => {
+              setEditing(false);
+            }}
+          />
+          {said ? (
+            <ReactionList reactions={reactions} canReact={Boolean(api && entry.canReact)} onToggle={toggle} />
+          ) : null}
+        </Hidden>
         {parts.map(({ key, comment: c, thread }) =>
           thread ? (
             <div key={key} className="mt-2">
@@ -358,7 +361,9 @@ function EntryView({
           ) : (
             <div key={key} className="mt-2 rounded-lg border p-2">
               <Where path={c.path} line={c.line} onJump={onJump} />
-              <Prose html={c.html} />
+              <Hidden reason={c.hidden} author={c.author}>
+                <Prose html={c.html} />
+              </Hidden>
             </div>
           ),
         )}

@@ -245,6 +245,13 @@ describe("Composer", () => {
 });
 
 describe("ThreadView", () => {
+  it("folds a comment that's hidden on GitHub", async () => {
+    threadView(conversation({ comments: [said(1, { hidden: "spam", html: "<p>Buy now</p>" })] }), null);
+    expect(screen.queryByText("Buy now")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /comment is hidden: spam/u }));
+    expect(screen.getByText("Buy now")).toBeTruthy();
+  });
+
   it("shows who said what and when, edited and outdated", () => {
     threadView(
       conversation({

@@ -246,6 +246,14 @@ function seed({ people, threads, details, files }: Seed) {
     {
       __typename: "IssueComment",
       id: nextId("IC"),
+      author: carla,
+      ...said("The preview build is broken on Safari.", 12),
+      isMinimized: true,
+      minimizedReason: "outdated",
+    },
+    {
+      __typename: "IssueComment",
+      id: nextId("IC"),
       author: me,
       ...said(mine.body, 4),
       viewerCanUpdate: true,

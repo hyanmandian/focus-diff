@@ -1,5 +1,13 @@
 import { graphql } from "@/utils/bridge/bridge";
-import { AUTHOR, REACTION_FIELDS, toReactions, type Reaction } from "@/utils/comments/comments";
+import {
+  AUTHOR,
+  MINIMIZED,
+  REACTION_FIELDS,
+  toHidden,
+  toReactions,
+  type RawMinimized,
+  type Reaction,
+} from "@/utils/comments/comments";
 import type { Entry } from "@/utils/details/details";
 import { invoke } from "@/utils/platform/platform";
 import type { PullRef } from "@/utils/review/review";
@@ -27,8 +35,8 @@ export type Conversation = {
   entries: ConversationEntry[];
 };
 
-const SAID = `body bodyHTML createdAt url lastEditedAt viewerCanUpdate viewerCanDelete viewerCanReact ${REACTION_FIELDS}`;
-const REVIEW_COMMENTS = `comments(first: 100) { pageInfo { hasNextPage endCursor } nodes { id path line bodyHTML author { ${AUTHOR} } url } }`;
+const SAID = `body bodyHTML createdAt url lastEditedAt viewerCanUpdate viewerCanDelete viewerCanReact ${MINIMIZED} ${REACTION_FIELDS}`;
+const REVIEW_COMMENTS = `comments(first: 100) { pageInfo { hasNextPage endCursor } nodes { id path line bodyHTML author { ${AUTHOR} } url ${MINIMIZED} } }`;
 
 type RawSaid = {
   body: string;
@@ -40,7 +48,7 @@ type RawSaid = {
   viewerCanDelete: boolean;
   viewerCanReact: boolean;
   reactionGroups: Parameters<typeof toReactions>[0];
-};
+} & RawMinimized;
 type RawReviewComment = {
   id: string;
   path: string;
@@ -48,7 +56,7 @@ type RawReviewComment = {
   bodyHTML: string;
   author: Entry["author"];
   url: string;
-};
+} & RawMinimized;
 type Page<T> = { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: T[] };
 type RawItem =
   | ({ __typename: "IssueComment"; id: string; author: Entry["author"] } & RawSaid)
@@ -77,6 +85,7 @@ const toComment = (c: RawReviewComment) => ({
   html: c.bodyHTML,
   author: c.author,
   url: c.url,
+  hidden: toHidden(c),
 });
 
 export async function loadConversation(d: PullRef): Promise<Conversation> {
@@ -139,6 +148,7 @@ export async function loadConversation(d: PullRef): Promise<Conversation> {
           html: node.bodyHTML,
           at: node.createdAt,
           url: node.url,
+          hidden: toHidden(node),
           ...said(node),
         });
       } else {
@@ -153,6 +163,7 @@ export async function loadConversation(d: PullRef): Promise<Conversation> {
           at: node.submittedAt ?? node.createdAt,
           url: node.url,
           comments,
+          hidden: toHidden(node),
           ...said(node),
         });
         const cursor = node.comments.pageInfo.hasNextPage ? node.comments.pageInfo.endCursor : null;
@@ -172,7 +183,7 @@ async function moreReviewComments(review: string, after: string) {
   for (let page = 0; cursor && page < 50; page++) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- each page needs the cursor the one before gave
     const data: { node: { comments: Page<RawReviewComment> } | null } = await graphql(
-      `query($id: ID!, $after: String) { node(id: $id) { ... on PullRequestReview { comments(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id path line bodyHTML author { ${AUTHOR} } url } } } } }`,
+      `query($id: ID!, $after: String) { node(id: $id) { ... on PullRequestReview { comments(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id path line bodyHTML author { ${AUTHOR} } url ${MINIMIZED} } } } } }`,
       { id: review, after: cursor },
     );
     if (!data.node) break;

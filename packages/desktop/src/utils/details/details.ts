@@ -1,11 +1,12 @@
 import { github, graphql } from "@/utils/bridge/bridge";
 import { checkState } from "@/utils/checks/checks";
+import { MINIMIZED, toHidden, type Hidden, type RawMinimized } from "@/utils/comments/comments";
 import type { Actor } from "@/utils/engine/engine";
 
 type Check = { name: string; state: "success" | "failure" | "pending" | "neutral"; url: string | null };
 type FileChange = { path: string; additions: number; deletions: number; changeType: string };
 export type Entry =
-  | { kind: "comment"; id: string; author: Actor; html: string; at: string; url: string }
+  | { kind: "comment"; id: string; author: Actor; html: string; at: string; url: string; hidden?: Hidden | null }
   | {
       kind: "review";
       id: string;
@@ -14,7 +15,16 @@ export type Entry =
       html: string;
       at: string;
       url: string;
-      comments: Array<{ id: string; path: string; line: number | null; html: string; author: Actor; url: string }>;
+      hidden?: Hidden | null;
+      comments: Array<{
+        id: string;
+        path: string;
+        line: number | null;
+        html: string;
+        author: Actor;
+        url: string;
+        hidden?: Hidden | null;
+      }>;
     };
 
 export type Details = {
@@ -67,9 +77,9 @@ const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
       files(first: 100) { nodes { path additions deletions changeType } }
       timelineItems(last: 40, itemTypes: [ISSUE_COMMENT, PULL_REQUEST_REVIEW]) { nodes {
         __typename
-        ... on IssueComment { id author { ${ACTOR} } bodyHTML createdAt url }
-        ... on PullRequestReview { id author { ${ACTOR} } state bodyHTML createdAt submittedAt url
-          comments(first: 10) { nodes { id path line bodyHTML author { ${ACTOR} } url } } }
+        ... on IssueComment { id author { ${ACTOR} } bodyHTML createdAt url ${MINIMIZED} }
+        ... on PullRequestReview { id author { ${ACTOR} } state bodyHTML createdAt submittedAt url ${MINIMIZED}
+          comments(first: 10) { nodes { id path line bodyHTML author { ${ACTOR} } url ${MINIMIZED} } } }
       } }
     }
   }
@@ -77,28 +87,32 @@ const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
 
 type ReviewState = Details["reviewers"][number]["state"];
 
-type TimelineNode =
-  | { __typename: "IssueComment"; id: string; author: Actor; bodyHTML: string; createdAt: string; url: string }
-  | {
-      __typename: "PullRequestReview";
-      id: string;
-      author: Actor;
-      state: string;
-      bodyHTML: string;
-      createdAt: string;
-      submittedAt: string | null;
-      url: string;
-      comments: {
-        nodes: Array<{
-          id: string;
-          path: string;
-          line: number | null;
-          bodyHTML: string;
-          author: Actor;
-          url: string;
-        }> | null;
-      };
-    };
+type TimelineNode = RawMinimized &
+  (
+    | { __typename: "IssueComment"; id: string; author: Actor; bodyHTML: string; createdAt: string; url: string }
+    | {
+        __typename: "PullRequestReview";
+        id: string;
+        author: Actor;
+        state: string;
+        bodyHTML: string;
+        createdAt: string;
+        submittedAt: string | null;
+        url: string;
+        comments: {
+          nodes: Array<
+            {
+              id: string;
+              path: string;
+              line: number | null;
+              bodyHTML: string;
+              author: Actor;
+              url: string;
+            } & RawMinimized
+          > | null;
+        };
+      }
+  );
 
 type Raw = {
   repository: {
@@ -162,7 +176,7 @@ export async function loadDetails(nameWithOwner: string, number: number): Promis
   for (const node of pr.timelineItems.nodes) {
     if (node.__typename === "IssueComment") {
       const { id, author, bodyHTML: html, createdAt: at, url } = node;
-      entries.push({ kind: "comment", id, author, html, at, url });
+      entries.push({ kind: "comment", id, author, html, at, url, hidden: toHidden(node) });
     } else {
       const comments = (node.comments.nodes ?? []).map((c) => ({
         id: c.id,
@@ -171,11 +185,12 @@ export async function loadDetails(nameWithOwner: string, number: number): Promis
         html: c.bodyHTML,
         author: c.author,
         url: c.url,
+        hidden: toHidden(c),
       }));
       if (node.state === "COMMENTED" && !node.bodyHTML.trim() && comments.length === 0) continue;
       const { id, author, state, bodyHTML: html, url } = node;
       const at = node.submittedAt ?? node.createdAt;
-      entries.push({ kind: "review", id, author, state, html, at, url, comments });
+      entries.push({ kind: "review", id, author, state, html, at, url, comments, hidden: toHidden(node) });
     }
   }
 

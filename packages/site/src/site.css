@@ -73,8 +73,8 @@
     --panel: #0f1012;
     --fg: #f7f8f8;
     --text: #d0d3d8;
-    --muted: #8a8f98;
-    --faint: #80858d;
+    --muted: #9ca1aa;
+    --faint: #9398a1;
     --line: rgba(255, 255, 255, 0.08);
     --line-strong: rgba(255, 255, 255, 0.14);
     --accent: #6ea8fe;
@@ -373,6 +373,7 @@ h1 {
   letter-spacing: -0.035em;
 }
 .lede {
+  text-wrap: pretty;
   max-width: 34em;
   color: var(--muted);
   font-size: clamp(18px, 1.8vw, 20px);
@@ -396,7 +397,6 @@ h1 {
 }
 .frame {
   overflow: hidden;
-  border: 1px solid var(--line-strong);
   border-radius: 16px;
   background: #000 center / cover;
   box-shadow: var(--shadow);
@@ -471,7 +471,7 @@ h3 {
 }
 .product .info {
   display: grid;
-  gap: 10px;
+  gap: 10px 28px;
   align-content: start;
   padding: 28px;
 }
@@ -481,6 +481,7 @@ h3 {
 }
 .product h3 {
   font-size: 24px;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 .product p {
@@ -706,7 +707,7 @@ h3 {
     --gh-add: #3fb950;
     --gh-del: #f85149;
     --gh-wait: #d29922;
-    --gh-shadow: 0 0 0 1px #3d444d, 0 24px 48px rgba(1, 4, 9, 0.6);
+    --gh-shadow: 0 6px 18px rgba(1, 4, 9, 0.6);
     --app-window: #1e1e1e;
     --app-under: #151515;
     --app-card: #2d2d2d;
@@ -727,10 +728,10 @@ h3 {
     --df-fg: #e6edf3;
     --df-add: #183323;
     --df-add-num: #1f4a2e;
-    --df-add-bar: #3fb950;
+    --df-add-bar: #56d364;
     --df-del: #3a262a;
     --df-del-num: #4d2a2f;
-    --df-del-bar: #f85149;
+    --df-del-bar: #ff7b72;
     --df-hunk: #2c2f34;
     --df-pick: #1f3a64;
     --df-kw: #ff7b72;

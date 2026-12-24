@@ -79,31 +79,3 @@ export function MergeMenuItems({ details, pull, onDetails }: { details: Details;
     </>
   );
 }
-
-export function PullMenuItems({ pull, details }: { pull: Pull; details: Details | null }) {
-  const t = useT();
-  const a = pull.allowed;
-  if (!details || !(a.draft || a.ready || a.close || a.reopen || a["delete-branch"])) return null;
-  return (
-    <>
-      <DropdownMenuSeparator />
-      {a.ready ? (
-        <DropdownMenuItem onClick={() => void pull.actions.ready()}>{t("review.markReady")}</DropdownMenuItem>
-      ) : null}
-      {a.draft ? (
-        <DropdownMenuItem onClick={() => void pull.actions.draft()}>{t("manage.convertToDraft")}</DropdownMenuItem>
-      ) : null}
-      {a.close ? (
-        <DropdownMenuItem onClick={() => void pull.actions.close()}>{t("manage.close")}</DropdownMenuItem>
-      ) : null}
-      {a.reopen ? (
-        <DropdownMenuItem onClick={() => void pull.actions.reopen()}>{t("manage.reopen")}</DropdownMenuItem>
-      ) : null}
-      {a["delete-branch"] ? (
-        <DropdownMenuItem variant="destructive" onClick={() => void pull.actions.deleteBranch()}>
-          {t("manage.deleteBranch")}…
-        </DropdownMenuItem>
-      ) : null}
-    </>
-  );
-}

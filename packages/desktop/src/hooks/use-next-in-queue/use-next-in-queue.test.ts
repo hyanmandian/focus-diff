@@ -222,6 +222,19 @@ describe("useNextInQueue", () => {
     expect(asked(calls, "switch_review")).toEqual([]);
   });
 
+  it("knows whether this is the last one, and doesn't claim it when it can't tell", async () => {
+    let queues: Record<string, unknown[]> | Error = { review: [item("PR_A", 1, "2026-01-03")] };
+    rust(() => queues);
+    const { result } = renderHook(() => useNextInQueue("review", "PR_A", HERE));
+    await expect(result.current.isLast()).resolves.toBe(true);
+    queues = { review: [item("PR_A", 1, "2026-01-03"), item("PR_B", 2, "2026-01-02")] };
+    await expect(result.current.isLast()).resolves.toBe(false);
+    queues = new Error("busy");
+    await expect(result.current.isLast()).resolves.toBe(false);
+    const { result: outside } = renderHook(() => useNextInQueue(null, "PR_A", HERE));
+    await expect(outside.current.isLast()).resolves.toBe(false);
+  });
+
   it("keeps the last 50 it showed, and goes on when they can't be kept", async () => {
     sessionStorage.setItem(
       "review-back",

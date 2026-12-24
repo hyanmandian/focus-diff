@@ -29,6 +29,7 @@ import {
   moved,
 } from "@/components/settings-form/settings-form";
 import { ReviewTimePane } from "@/components/settings-review-time/settings-review-time";
+import { Shortcuts } from "@/components/shortcuts/shortcuts";
 import { Switch } from "@/components/switch/switch";
 import { WhatsNew } from "@/components/whats-new/whats-new";
 import { PROVIDERS } from "@/utils/ai/ai";
@@ -451,6 +452,7 @@ function Updates() {
 
 function General({ config, onChange }: { config: Config; onChange: (c: Config) => void }) {
   const t = useT();
+  const [shortcuts, setShortcuts] = useState(false);
   return (
     <Pane title={t("settings.pane.general")} hero="general">
       <Group title={t("settings.softwareUpdate")}>
@@ -525,6 +527,17 @@ function General({ config, onChange }: { config: Config; onChange: (c: Config) =
               onChange({ ...config, sound });
             }}
           />
+        </Row>
+        <Row label={t("settings.shortcuts")} description={t("settings.shortcutsHint", { key: "?" })}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setShortcuts(true);
+            }}
+          >
+            {t("settings.showShortcuts")}
+          </Button>
+          <Shortcuts open={shortcuts} onOpenChange={setShortcuts} />
         </Row>
         <CommandLine />
         <Row label={t("settings.notifications")} description={t("settings.testNotificationHint")}>

@@ -84,6 +84,15 @@ export function useNextInQueue(queue: string | null | undefined, current: string
     [queue, current, next, here],
   );
 
+  const isLast = useCallback(async () => {
+    if (!queue) return false;
+    try {
+      return (await find(queue, current)) === null;
+    } catch {
+      return false;
+    }
+  }, [queue, current]);
+
   const goTo = useCallback(
     async (to: Visit) => {
       if (here) keepVisits([...visits(), here]);
@@ -102,5 +111,5 @@ export function useNextInQueue(queue: string | null | undefined, current: string
     await bridge.switchReview(last.pr, last.teams, last.queue);
   }, []);
 
-  return { next, go, goTo, previous, back };
+  return { next, isLast, go, goTo, previous, back };
 }

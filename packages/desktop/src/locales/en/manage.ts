@@ -66,6 +66,8 @@ export const manage = {
   convertToDraft: "Convert to Draft",
   draftNotice: "Converted to a draft",
   close: "Close Pull Request",
+  closeConfirm: "Close pull request #{number}?",
+  closeMessage: "It closes without merging, for everyone. You can reopen it later.",
   closedNotice: "Pull request closed",
   reopen: "Reopen Pull Request",
   reopenedNotice: "Pull request reopened",

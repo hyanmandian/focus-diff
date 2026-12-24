@@ -195,7 +195,7 @@ test("the + beside a line comments on it, and dragging it takes in more lines", 
   await number(12).hover();
   await plus.click();
   await expect(page.getByRole("tablist", { name: "On line 12", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
 
   await settled(number(12));
   await number(12).hover();
@@ -225,7 +225,7 @@ test("selecting lines opens the comment box, to comment or to ask", async ({ pag
   await expect(page.getByRole("combobox", { name: "Your comment for the author" })).toBeHidden();
 
   await kinds.getByRole("tab", { name: "Comment" }).click();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(kinds).toBeHidden();
 });
 

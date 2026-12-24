@@ -579,6 +579,11 @@ describe("usePull", () => {
     await act(() => result.current.pull.actions.draft());
     expect(result.current.details?.isDraft).toBe(true);
     expect(say).toHaveBeenLastCalledWith("Converted to a draft");
+    confirmAnswer = false;
+    await act(() => result.current.pull.actions.close());
+    expect(result.current.details?.state).toBe("OPEN");
+    expect(ipc.find(([cmd]) => cmd === "confirm")?.[1]).toMatchObject({ ok: "Close Pull Request" });
+    confirmAnswer = true;
     await act(() => result.current.pull.actions.close());
     expect(result.current.details?.state).toBe("CLOSED");
     expect(say).toHaveBeenLastCalledWith("Pull request closed");
@@ -612,10 +617,11 @@ describe("usePull", () => {
       () => actions.updateBranch("MERGE"),
       actions.ready,
       actions.draft,
-      actions.close,
       actions.reopen,
     ])
       expect(action()).toBeNull();
+    void actions.close();
+    expect(ipc.filter(([cmd]) => cmd === "confirm")).toEqual([]);
   });
 
   it("deletes the branch after asking", async () => {
@@ -774,15 +780,15 @@ describe("usePull", () => {
         menu.close?.();
         menu.reopen?.();
         menu["rerun-failed"]?.();
-        await Promise.resolve();
+        await settle();
       });
-      expect(u.call.mock.calls.map(([name]) => name)).toEqual([
-        "updateBranch",
+      expect(u.call.mock.calls.map(([name]) => name).toSorted()).toEqual([
+        "closePull",
+        "convertToDraft",
         "enableAutoMerge",
         "markReady",
-        "convertToDraft",
-        "closePull",
         "reopenPull",
+        "updateBranch",
       ]);
       expect(u.call).toHaveBeenCalledWith("enableAutoMerge", "PR_1", "squash");
       expect(u.rerunFailed).toHaveBeenCalledOnce();

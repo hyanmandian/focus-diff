@@ -279,16 +279,26 @@ export function usePull({ prId, ref, details, setDetails, threads, say, reloadAl
         },
         i18n()("manage.draftNotice"),
       ),
-    close: () =>
-      details &&
-      act(
+    close: async () => {
+      if (!details) return;
+      const tr = i18n();
+      if (
+        !(await bridge.confirm(
+          tr("manage.closeConfirm", { number: String(details.number) }),
+          tr("manage.closeMessage"),
+          tr("manage.close"),
+        ))
+      )
+        return;
+      await act(
         "close",
         () => closePull(details.id),
         () => {
           setDetails((d) => (d ? { ...d, state: "CLOSED" } : d));
         },
-        i18n()("manage.closedNotice"),
-      ),
+        tr("manage.closedNotice"),
+      );
+    },
     reopen: () =>
       details &&
       act(

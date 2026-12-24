@@ -48,7 +48,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/compone
 import { Progress } from "@/components/progress/progress";
 import { MergeMenuItems } from "@/components/pull-menus/pull-menus";
 import { PullState } from "@/components/pull-state/pull-state";
-import { PullTools } from "@/components/pull-tools/pull-tools";
+import { PullTools, ToolSection } from "@/components/pull-tools/pull-tools";
 import { QueueEnd, type Ending } from "@/components/queue-end/queue-end";
 import { Shortcuts } from "@/components/shortcuts/shortcuts";
 import { Skeleton } from "@/components/skeleton/skeleton";
@@ -380,22 +380,25 @@ export function Review({ target }: { target: Target }) {
   const [scrolled, setScrolled] = useState(false);
   const leadingRef = useRef<HTMLDivElement>(null);
   const trailingRef = useRef<HTMLDivElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const [titleBox, setTitleBox] = useState<{ left: number; right: number } | null>(null);
   useLayoutEffect(() => {
     const leading = leadingRef.current!;
     const trailing = trailingRef.current!;
+    const tools = toolsRef.current!;
     const bar = leading.parentElement!;
     const GAP = 16;
     const place = () => {
       const width = bar.clientWidth;
       const left = leading.offsetLeft + leading.offsetWidth + GAP;
-      const right = width - trailing.offsetLeft + GAP;
+      const next = tools.offsetTop > trailing.offsetTop + trailing.offsetHeight / 2 ? trailing : tools;
+      const right = width - next.offsetLeft + GAP;
       const side = Math.max(left, right);
       setTitleBox(width - 2 * side >= 280 ? { left: side, right: side } : { left, right });
     };
     place();
     const observer = new ResizeObserver(place);
-    for (const el of [bar, leading, trailing]) observer.observe(el);
+    for (const el of [bar, leading, tools, trailing]) observer.observe(el);
     return () => {
       observer.disconnect();
     };
@@ -1026,12 +1029,12 @@ export function Review({ target }: { target: Target }) {
       <header
         data-tauri-drag-region
         className={cn(
-          "@container relative z-10 flex shrink-0 items-center justify-between gap-3 bg-background pr-2.5 transition-shadow duration-(--duration)",
-          isMac ? "h-(--toolbar-h) pl-(--traffic-lights-inset)" : "h-11 pl-2",
+          "@container relative z-10 flex shrink-0 flex-wrap items-center gap-x-1 bg-background pr-2.5 transition-shadow duration-(--duration)",
+          isMac ? "pl-(--traffic-lights-inset) [--bar:var(--toolbar-h)]" : "pl-2 [--bar:--spacing(11)]",
           scrolled && "shadow-[0_1px_0_var(--separator)]",
         )}
       >
-        <div ref={leadingRef} data-tauri-drag-region className="flex shrink-0 items-center gap-2">
+        <div ref={leadingRef} data-tauri-drag-region className="flex h-(--bar) shrink-0 items-center gap-2">
           {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- its tabs take the focus, one at a time (the roving tabindex of WAI-ARIA's tabs pattern), not the list */}
           <div
             role="tablist"
@@ -1104,7 +1107,7 @@ export function Review({ target }: { target: Target }) {
           data-tauri-drag-region
           style={titleBox ?? undefined}
           className={cn(
-            "absolute inset-y-0 flex flex-col items-center justify-center gap-px text-center",
+            "absolute top-0 flex h-(--bar) flex-col items-center justify-center gap-px text-center",
             !titleBox && "invisible",
           )}
         >
@@ -1141,9 +1144,27 @@ export function Review({ target }: { target: Target }) {
         </div>
 
         <div
+          ref={toolsRef}
+          data-tauri-drag-region
+          className="ml-auto flex shrink-0 items-center @max-[2100px]:order-last @max-[2100px]:basis-full @max-[2100px]:justify-end @max-[2100px]:pb-2"
+        >
+          {details ? (
+            <PullTools
+              pull={pull}
+              details={details}
+              className={TOOL}
+              onCopied={() => {
+                say(i18n()("review.linkCopied"));
+              }}
+              onLeave={canLeave ? () => void leave() : null}
+            />
+          ) : null}
+        </div>
+
+        <div
           ref={trailingRef}
           data-tauri-drag-region
-          className="flex shrink-0 items-center justify-end gap-1 @max-[520px]:relative @max-[520px]:min-w-0 @max-[520px]:shrink @max-[520px]:justify-start @max-[520px]:overflow-x-auto"
+          className="flex h-(--bar) shrink-0 items-center justify-end gap-1 @max-[2100px]:ml-auto @max-[520px]:relative @max-[520px]:min-w-0 @max-[520px]:shrink @max-[520px]:justify-start @max-[520px]:overflow-x-auto"
         >
           <div
             data-tauri-drag-region
@@ -1243,7 +1264,7 @@ export function Review({ target }: { target: Target }) {
             (details?.viewerCanUpdate && isOpen && details.isDraft) ? (
               <div className="flex h-(--toolbar-item-h) shrink-0 items-center rounded-full bg-fill">
                 {config?.actions.length && details && me ? (
-                  <>
+                  <ToolSection>
                     <div className="contents @max-[1600px]:hidden">
                       <ActionButtons
                         actions={config.actions}
@@ -1294,79 +1315,72 @@ export function Review({ target }: { target: Target }) {
                         />
                       </DropdownMenuContent>
                     </DropdownMenu>
-                  </>
+                  </ToolSection>
                 ) : null}
                 {ai && details ? (
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          className={cn(TOOL, "@max-[1360px]:w-(--toolbar-item-h) @max-[1360px]:px-0")}
-                          onClick={reviewing ? stopAiReview : () => void runReview()}
-                          disabled={!reviewing && !files}
-                        />
-                      }
-                    >
-                      {reviewing ? <Square className="size-3 fill-current" /> : <ScanSearch />}
-                      <span className="@max-[1360px]:sr-only">
-                        {reviewing ? t("review.stop") : current ? t("review.reviewAgain") : t("review.aiReview")}
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {reviewing
-                        ? t("review.stopReview")
-                        : aiProblemNow
-                          ? aiProblemNow.title
-                          : current
-                            ? t("review.reviewAgainTip")
-                            : t("review.aiReviewTip")}
-                    </TooltipContent>
-                  </Tooltip>
+                  <ToolSection>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            className={cn(TOOL, "@max-[1360px]:w-(--toolbar-item-h) @max-[1360px]:px-0")}
+                            onClick={reviewing ? stopAiReview : () => void runReview()}
+                            disabled={!reviewing && !files}
+                          />
+                        }
+                      >
+                        {reviewing ? <Square className="size-3 fill-current" /> : <ScanSearch />}
+                        <span className="@max-[1360px]:sr-only">
+                          {reviewing ? t("review.stop") : current ? t("review.reviewAgain") : t("review.aiReview")}
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {reviewing
+                          ? t("review.stopReview")
+                          : aiProblemNow
+                            ? aiProblemNow.title
+                            : current
+                              ? t("review.reviewAgainTip")
+                              : t("review.aiReviewTip")}
+                      </TooltipContent>
+                    </Tooltip>
+                  </ToolSection>
                 ) : null}
                 {details && details.viewerCanUpdate && isOpen && details.isDraft ? (
-                  <Button
-                    variant="ghost"
-                    className={TOOL}
-                    onClick={() => void pull.actions.ready()}
-                    disabled={pull.busy === "ready"}
-                  >
-                    {t("review.markReady")}
-                  </Button>
+                  <ToolSection>
+                    <Button
+                      variant="ghost"
+                      className={TOOL}
+                      onClick={() => void pull.actions.ready()}
+                      disabled={pull.busy === "ready"}
+                    >
+                      {t("review.markReady")}
+                    </Button>
+                  </ToolSection>
                 ) : null}
                 {canMerge && details ? (
-                  <DropdownMenu open={mergeMenu} onOpenChange={setMergeMenu}>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button variant="ghost" className={cn(TOOL, "gap-1 @max-[1360px]:px-2 @max-[1000px]:hidden")} />
-                      }
-                    >
-                      <GitMerge /> <span className="@max-[1360px]:sr-only">{t("review.merge")}</span>
-                      <ChevronDown className="size-3 opacity-70" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <MergeMenuItems
-                        details={details}
-                        pull={pull}
-                        onDetails={() => {
-                          setTab("overview");
-                        }}
-                      />
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <ToolSection className="@max-[1000px]:hidden">
+                    <DropdownMenu open={mergeMenu} onOpenChange={setMergeMenu}>
+                      <DropdownMenuTrigger
+                        render={<Button variant="ghost" className={cn(TOOL, "gap-1 @max-[1360px]:px-2")} />}
+                      >
+                        <GitMerge /> <span className="@max-[1360px]:sr-only">{t("review.merge")}</span>
+                        <ChevronDown className="size-3 opacity-70" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <MergeMenuItems
+                          details={details}
+                          pull={pull}
+                          onDetails={() => {
+                            setTab("overview");
+                          }}
+                        />
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </ToolSection>
                 ) : null}
               </div>
-            ) : null}
-            {details ? (
-              <PullTools
-                pull={pull}
-                details={details}
-                className={TOOL_ICON}
-                onCopied={() => {
-                  say(i18n()("review.linkCopied"));
-                }}
-                onLeave={canLeave ? () => void leave() : null}
-              />
             ) : null}
             {details && isOpen ? (
               <SubmitReview

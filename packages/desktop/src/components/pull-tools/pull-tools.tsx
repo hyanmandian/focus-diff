@@ -8,6 +8,7 @@ import {
   LogOut,
   type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/button/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip/tooltip";
@@ -20,24 +21,38 @@ import { useT } from "@/utils/i18n/i18n";
 
 function Tool({
   icon: Icon,
+  word,
   label,
   className,
   onClick,
 }: {
   icon: LucideIcon;
+  word: string;
   label: string;
   className: string;
   onClick: () => void;
 }) {
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={<Button variant="ghost" size="icon" className={className} aria-label={label} onClick={onClick} />}
-      >
+      <TooltipTrigger render={<Button variant="ghost" className={className} aria-label={label} onClick={onClick} />}>
         <Icon />
+        {word}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
+  );
+}
+
+export function ToolSection({ className, children }: { className?: string | undefined; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "flex items-center not-first:before:mx-0.5 not-first:before:h-3.5 not-first:before:w-px not-first:before:bg-foreground/15",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -67,51 +82,73 @@ export function PullTools({
       aria-label={t("review.pullTools")}
       className="flex h-(--toolbar-item-h) shrink-0 items-center rounded-full bg-fill"
     >
-      <Tool
-        icon={ExternalLink}
-        label={t("review.openOnGitHub")}
-        className={className}
-        onClick={() => void bridge.openUrl(details.url)}
-      />
-      <Tool
-        icon={Link}
-        label={t("review.copyLink")}
-        className={cn(className, "@max-[1000px]:hidden")}
-        onClick={() => void copy()}
-      />
-      {allowed.draft ? (
+      <ToolSection>
         <Tool
-          icon={GitPullRequestDraft}
-          label={t("manage.convertToDraft")}
+          icon={ExternalLink}
+          word={t("review.gitHub")}
+          label={t("review.openOnGitHub")}
           className={className}
-          onClick={() => void actions.draft()}
+          onClick={() => void bridge.openUrl(details.url)}
         />
-      ) : null}
-      {allowed.close ? (
         <Tool
-          icon={GitPullRequestClosed}
-          label={`${t("manage.close")}…`}
+          icon={Link}
+          word={t("review.copyLink")}
+          label={t("review.copyLink")}
           className={className}
-          onClick={() => void actions.close()}
+          onClick={() => void copy()}
         />
+      </ToolSection>
+      {allowed.draft || allowed.close || allowed.reopen || allowed["delete-branch"] ? (
+        <ToolSection>
+          {allowed.draft ? (
+            <Tool
+              icon={GitPullRequestDraft}
+              word={t("manage.draftWord")}
+              label={t("manage.convertToDraft")}
+              className={className}
+              onClick={() => void actions.draft()}
+            />
+          ) : null}
+          {allowed.close ? (
+            <Tool
+              icon={GitPullRequestClosed}
+              word={t("manage.closeWord")}
+              label={`${t("manage.close")}…`}
+              className={className}
+              onClick={() => void actions.close()}
+            />
+          ) : null}
+          {allowed.reopen ? (
+            <Tool
+              icon={GitPullRequestArrow}
+              word={t("manage.reopenWord")}
+              label={t("manage.reopen")}
+              className={className}
+              onClick={() => void actions.reopen()}
+            />
+          ) : null}
+          {allowed["delete-branch"] ? (
+            <Tool
+              icon={GitBranch}
+              word={t("manage.deleteBranch")}
+              label={`${t("manage.deleteBranch")}…`}
+              className={className}
+              onClick={() => void actions.deleteBranch()}
+            />
+          ) : null}
+        </ToolSection>
       ) : null}
-      {allowed.reopen ? (
-        <Tool
-          icon={GitPullRequestArrow}
-          label={t("manage.reopen")}
-          className={className}
-          onClick={() => void actions.reopen()}
-        />
+      {onLeave ? (
+        <ToolSection>
+          <Tool
+            icon={LogOut}
+            word={t("review.leaveWord")}
+            label={t("review.leaveMenu")}
+            className={className}
+            onClick={onLeave}
+          />
+        </ToolSection>
       ) : null}
-      {allowed["delete-branch"] ? (
-        <Tool
-          icon={GitBranch}
-          label={`${t("manage.deleteBranch")}…`}
-          className={className}
-          onClick={() => void actions.deleteBranch()}
-        />
-      ) : null}
-      {onLeave ? <Tool icon={LogOut} label={t("review.leaveMenu")} className={className} onClick={onLeave} /> : null}
     </div>
   );
 }

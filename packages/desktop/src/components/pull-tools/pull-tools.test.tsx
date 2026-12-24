@@ -43,3 +43,8 @@ it("always opens it on GitHub and copies its link", async () => {
   });
   expect(writeText).toHaveBeenCalledWith(details.url);
 });
+
+it("offers a merged one only its branch to delete", () => {
+  tools({ "delete-branch": true });
+  expect(names()).toEqual(["Open on GitHub", "Copy Link", "Delete Branch…"]);
+});

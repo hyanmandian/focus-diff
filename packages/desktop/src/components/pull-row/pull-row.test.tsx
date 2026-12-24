@@ -96,6 +96,8 @@ describe("PullRow", () => {
     expect(view.container.querySelectorAll("[data-rail]")).toHaveLength(1);
     const middle = setup({ item: item(), stack: { stack: "s", index: 1, size: 3 } });
     expect(middle.view.container.querySelectorAll("[data-rail]")).toHaveLength(2);
+    const last = setup({ item: item(), stack: { stack: "s", index: 2, size: 3 }, unread: true });
+    expect(last.view.container.querySelectorAll("[data-rail]")).toHaveLength(1);
   });
 
   it("marks an unread row with a dot and a word for screen readers", () => {

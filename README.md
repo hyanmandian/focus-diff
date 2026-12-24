@@ -95,6 +95,10 @@ The desktop app lives in the menu bar (the system tray on Windows and Linux): yo
 
 Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run it locally, test it and cut a release. Please report security issues [privately](SECURITY.md).
 
+## Acknowledgements
+
+Focus Diff's desktop app was inspired by [Codiff](https://codiff.dev) ([source](https://github.com/nkzw-tech/codiff)), Nakazawa Tech's open source app for reviewing local changes and pull requests. Thank you for building it in the open. If you review local changes, work in the terminal or use GitLab, give it a try.
+
 ## License
 
 [MIT](LICENSE) © Hyan Mandian

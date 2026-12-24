@@ -577,6 +577,67 @@ describe("the conversation", () => {
   });
 });
 
+describe("what the conversation shows", () => {
+  const reviewOf = (id: string, author: Entry["author"], commentIds: string[]): Entry => ({
+    kind: "review",
+    id,
+    author,
+    state: "COMMENTED",
+    html: "",
+    at: ago(10),
+    url: "u",
+    comments: commentIds.map((c) => ({ id: c, path: "src/cart.ts", line: 1, html: `<p>${c}</p>`, author, url: "u" })),
+  });
+  const me = { login: "me" };
+  const pick = (name: RegExp) => userEvent.click(screen.getByRole("button", { name }));
+  const lone = thread("T1", ["RC1"]);
+  const settled = { ...thread("T2", ["RC2"]), resolved: true };
+  const answered = thread("T3", ["RC3", "RC4"]);
+  const mineToo = { ...answered, comments: answered.comments.map((c, i) => (i ? { ...c, author: me } : c)) };
+  const entries: Entry[] = [
+    comment("C1", 60),
+    { ...comment("C2", 50), author: me },
+    reviewOf("R1", ana, ["RC1", "RC2"]),
+    reviewOf("R2", ana, ["RC3"]),
+    reviewOf("R3", me, ["RC5"]),
+  ];
+  const all = { me: "me", details: { ...details, entries } };
+
+  it("has nothing to choose with a single thing said", () => {
+    show({ details: { ...details, entries: [comment("C1", 5)] } });
+    expect(screen.queryByRole("button", { name: /Unresolved/u })).toBeNull();
+  });
+
+  it("can show only what's unresolved, or only what you said or answered", async () => {
+    show({ ...all, threads: [lone, settled, mineToo] });
+    expect(screen.getAllByRole("article")).toHaveLength(5);
+
+    await pick(/Unresolved 2/u);
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Resolve T1" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Resolve T2" })).toBeNull();
+
+    await pick(/Mine/u);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: "Resolve T1" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Resolve T3" })).toBeTruthy();
+    await pick(/Mine/u);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+  });
+
+  it("says when there's nothing left, and shows everything once you comment", async () => {
+    show({ ...all, me: null, threads: [settled] });
+    await pick(/Mine/u);
+    expect(screen.getByText("You haven't said anything here yet.")).toBeTruthy();
+    await pick(/Unresolved/u);
+    expect(screen.getByText("Every conversation is resolved.")).toBeTruthy();
+    await userEvent.click(
+      within(screen.getByRole("group", { name: "Comment on this pull request" })).getByRole("button", { name: "Send" }),
+    );
+    expect((await screen.findAllByRole("article")).length).toBeGreaterThan(1);
+  });
+});
+
 describe("adding a comment", () => {
   it("stays where it is when GitHub doesn't say where the comment is", async () => {
     const p = show();

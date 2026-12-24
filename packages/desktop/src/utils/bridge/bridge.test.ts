@@ -93,6 +93,7 @@ describe("bridge", () => {
     ["signInWeb", () => bridge.signInWeb(), "sign_in_web", {}],
     ["signOutWeb", () => bridge.signOutWeb(), "sign_out_web", {}],
     ["aiStatuses", () => bridge.aiStatuses(), "ai_statuses", {}],
+    ["aiStatus", () => bridge.aiStatus("claude"), "ai_status", { provider: "claude" }],
     ["aiModels", () => bridge.aiModels("cursor"), "ai_models", { provider: "cursor" }],
     [
       "aiAsk with the CLI's defaults",

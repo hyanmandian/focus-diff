@@ -104,7 +104,7 @@ fn write_file(app: AppHandle, name: &str, contents: &str) -> Result<(), String> 
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn snapshot(watch: State<'_, watch::Watch>) -> serde_json::Value {
     watch.snapshot()
 }
@@ -114,17 +114,17 @@ fn refresh(watch: State<'_, watch::Watch>, force: bool) {
     watch.send(watch::Message::Refresh { force });
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn mark_seen(app: AppHandle, watch: State<'_, watch::Watch>, queue_id: String, pr_id: String) {
     watch.mark_seen(&app, &queue_id, &pr_id);
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn mark_queue_seen(app: AppHandle, watch: State<'_, watch::Watch>, queue_id: String) {
     watch.mark_queue_seen(&app, &queue_id);
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn dismiss(app: AppHandle, watch: State<'_, watch::Watch>, queue_id: String, pr_id: String) {
     watch.dismiss(&app, &queue_id, &pr_id);
 }
@@ -134,12 +134,12 @@ fn test_notification(app: AppHandle, sound: bool) {
     show_notification(&app, i18n::tr!("Notifications work", "As notificações funcionam"), i18n::tr!("Focus Diff will tell you here when something needs you.", "O Focus Diff vai te avisar aqui quando algo precisar de você."), sound, None);
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn reviewed(app: AppHandle, watch: State<'_, watch::Watch>, pr_id: String) {
     watch.reviewed(&app, &pr_id);
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn restore(app: AppHandle, watch: State<'_, watch::Watch>, queue_id: String, pr_id: String) {
     watch.restore(&app, &queue_id, &pr_id);
 }
@@ -149,7 +149,7 @@ fn end_review(watch: State<'_, watch::Watch>) {
     watch.end_review();
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn clear_arrival(app: AppHandle, watch: State<'_, watch::Watch>, pr_id: String) {
     watch.clear_arrival(&app, &pr_id);
 }
@@ -319,6 +319,11 @@ async fn upload_attachment(app: AppHandle, request: tauri::ipc::Request<'_>) -> 
 #[tauri::command]
 async fn ai_statuses() -> Result<Vec<ai::Status>, String> {
     tauri::async_runtime::spawn_blocking(ai::statuses).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn ai_status(provider: ai::Provider) -> Result<ai::Status, String> {
+    tauri::async_runtime::spawn_blocking(move || ai::status(provider)).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -1332,6 +1337,7 @@ pub fn run() {
             sign_out_web,
             upload_attachment,
             ai_statuses,
+            ai_status,
             ai_models,
             ai_ask,
             ai_prepare,

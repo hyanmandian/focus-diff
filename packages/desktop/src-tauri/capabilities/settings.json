@@ -9,6 +9,7 @@
     "core:app:allow-version",
     "allow-ai-ask",
     "allow-ai-models",
+    "allow-ai-status",
     "allow-ai-statuses",
     "allow-auth-device-cancel",
     "allow-auth-device-finish",

@@ -6,17 +6,25 @@ import type { AiProvider, Config } from "@/utils/config/config";
 import { i18n } from "@/utils/i18n/i18n";
 import { platform } from "@/utils/platform/platform";
 
-let asked: { at: number; statuses: Promise<AiStatus[]> } | null = null;
+const READY_FOR = 30 * 60_000;
+const UNREADY_FOR = 60_000;
 
-function statuses() {
-  if (!asked || Date.now() - asked.at > 60_000) {
-    const pending = bridge.aiStatuses();
-    asked = { at: Date.now(), statuses: pending };
-    pending.catch(() => {
-      asked = null;
-    });
+let asked: { provider: AiProvider; until: number; status: Promise<AiStatus> } | null = null;
+
+function statusOf(provider: AiProvider) {
+  if (!asked || asked.provider !== provider || Date.now() > asked.until) {
+    const look = { provider, until: Date.now() + UNREADY_FOR, status: bridge.aiStatus(provider) };
+    asked = look;
+    look.status.then(
+      (status) => {
+        if (status.installed && status.signed_in) look.until = Date.now() + READY_FOR;
+      },
+      () => {
+        if (asked === look) asked = null;
+      },
+    );
   }
-  return asked.statuses;
+  return asked.status;
 }
 
 type Problem = { title: string; message: string };
@@ -26,7 +34,7 @@ export const aiProblem = (config: Config): Promise<Problem | null> => problemWit
 async function problemWith(provider: AiProvider | null): Promise<Problem | null> {
   const t = i18n();
   if (!provider) return { title: t("shared.aiOffTitle"), message: t("shared.aiOffMessage") };
-  const status = (await statuses().catch(() => [])).find((s) => s.provider === provider);
+  const status = await statusOf(provider).catch(() => null);
   const name = PROVIDERS[provider].name;
   if (!status?.installed)
     return {

@@ -506,6 +506,20 @@ pub struct Cache {
     pub orgs_at: i64,
 }
 
+#[derive(PartialEq)]
+pub struct Shape {
+    known: usize,
+    orgs_at: i64,
+    lists: HashMap<String, (String, Vec<String>)>,
+}
+
+impl Cache {
+    pub fn shape(&self) -> Shape {
+        let lists = self.lists.iter().map(|(id, l)| (id.clone(), (l.search.clone(), l.ids.clone()))).collect();
+        Shape { known: self.prs.len(), orgs_at: self.orgs_at, lists }
+    }
+}
+
 const ORGS_EVERY: i64 = 24 * 3600 * 1000;
 
 fn organizations(gql: &dyn Gql) -> Result<Vec<String>, Failure> {

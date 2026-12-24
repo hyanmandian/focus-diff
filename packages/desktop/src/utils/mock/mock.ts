@@ -629,6 +629,27 @@ window.addEventListener("keydown", (e) => {
 });
 let webLogin: string | null = null;
 
+const AI_STATUSES = [
+  {
+    provider: "claude",
+    installed: true,
+    signed_in: true,
+    version: "2.1.310 (Claude Code)",
+    login_command: "claude auth login",
+    outdated: false,
+    update_command: "claude update",
+  },
+  {
+    provider: "cursor",
+    installed: false,
+    signed_in: false,
+    version: null,
+    login_command: "agent login",
+    outdated: false,
+    update_command: "agent update",
+  },
+];
+
 async function answer(cmd: string, args: Args, options?: InvokeOptions): Promise<unknown> {
   const answered = await conversationMock(cmd, args, () => ({
     people,
@@ -742,26 +763,9 @@ async function answer(cmd: string, args: Args, options?: InvokeOptions): Promise
     case "snapshot":
       return snapshot;
     case "ai_statuses":
-      return [
-        {
-          provider: "claude",
-          installed: true,
-          signed_in: true,
-          version: "2.1.310 (Claude Code)",
-          login_command: "claude auth login",
-          outdated: false,
-          update_command: "claude update",
-        },
-        {
-          provider: "cursor",
-          installed: false,
-          signed_in: false,
-          version: null,
-          login_command: "agent login",
-          outdated: false,
-          update_command: "agent update",
-        },
-      ];
+      return AI_STATUSES;
+    case "ai_status":
+      return AI_STATUSES.find((s) => s.provider === args.provider);
     case "ai_models":
       return ["fable", "opus", "sonnet", "haiku"];
     case "ai_ask":

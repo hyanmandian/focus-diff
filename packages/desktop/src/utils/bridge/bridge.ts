@@ -159,6 +159,7 @@ export const bridge = {
     }),
 
   aiStatuses: () => invoke<AiStatus[]>("ai_statuses"),
+  aiStatus: (provider: AiProvider) => invoke<AiStatus>("ai_status", { provider }),
   aiModels: (provider: AiStatus["provider"]) => invoke<string[]>("ai_models", { provider }),
   aiAsk: (q: {
     provider: AiStatus["provider"];

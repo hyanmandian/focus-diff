@@ -223,6 +223,15 @@ fn keychain() -> Result<keyring::Entry, String> {
 }
 
 fn gh_path() -> Option<String> {
+    static KNOWN: Mutex<Option<String>> = Mutex::new(None);
+    let mut known = KNOWN.held();
+    if !known.as_ref().is_some_and(|path| std::path::Path::new(path).exists()) {
+        *known = look_for_gh();
+    }
+    known.clone()
+}
+
+fn look_for_gh() -> Option<String> {
     let found = crate::ai::find_in(crate::ai::search_path(), &["gh"]).map(|p| p.to_string_lossy().into_owned());
     let candidates = if cfg!(windows) {
         vec!["gh.exe".to_string(), r"C:\Program Files\GitHub CLI\gh.exe".to_string()]

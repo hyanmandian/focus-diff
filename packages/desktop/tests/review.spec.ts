@@ -190,22 +190,29 @@ test("the + beside a line comments on it, and dragging it takes in more lines", 
   const file = fileDiff(page, "src/checkout/cart.ts");
   const number = (line: number) => file.locator(`[data-line-type="change-addition"][data-column-number="${line}"]`);
   const plus = file.getByRole("button", { name: "Comment on this line" });
+  // The diff's colours can arrive after the pointer, and draw the line again without the +.
+  const point = (then: () => Promise<void>) =>
+    expect(async () => {
+      await settled(number(12));
+      await page.mouse.move(0, 0);
+      await number(12).hover();
+      await then();
+    }).toPass();
 
-  await settled(number(12));
-  await number(12).hover();
-  await plus.click();
+  await point(() => plus.click({ timeout: 1000 }));
   await expect(page.getByRole("tablist", { name: "On line 12", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Close", exact: true }).click();
 
-  await settled(number(12));
-  await number(12).hover();
-  const [from, to] = await Promise.all([plus.boundingBox(), number(14).boundingBox()]);
-  if (!from || !to) throw new Error("The + isn't on screen");
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
-  await page.mouse.up();
-  await expect(page.getByRole("tablist", { name: "On lines 12–14" })).toBeVisible();
+  await point(async () => {
+    const from = await plus.boundingBox({ timeout: 1000 });
+    const to = await number(14).boundingBox();
+    if (!from || !to) throw new Error("The + isn't on screen");
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.getByRole("tablist", { name: "On lines 12–14" })).toBeVisible({ timeout: 1000 });
+  });
 });
 
 test("selecting lines opens the comment box, to comment or to ask", async ({ page }) => {

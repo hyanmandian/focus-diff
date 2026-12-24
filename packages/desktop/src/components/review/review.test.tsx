@@ -796,6 +796,20 @@ describe("Review", () => {
       expect(tab("Diff").getAttribute("aria-selected")).toBe("true");
     });
 
+    it("gives the title the room above the pull request's tools when they're on a line of their own", async () => {
+      layOut({ bar: 1200, trailing: 1000 });
+      vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+        if (this.querySelector("[role=tablist]")) return 0;
+        return this.className.includes("order-last") ? 500 : 1000;
+      });
+      vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+        return this.className.includes("order-last") ? 52 : 0;
+      });
+      await openReview();
+      const title = screen.getByRole("heading", { level: 1 }).parentElement!.parentElement!;
+      expect(title.style.right).toBe("216px");
+    });
+
     it("centres the title while there's room for it, and gives it what's between the ends when not", async () => {
       const size = { bar: 1200, trailing: 1000 };
       layOut(size);
@@ -912,7 +926,7 @@ describe("Review", () => {
     it("leaves room for the traffic lights only on a Mac", async () => {
       h.mac = false;
       await openReview();
-      expect(screen.getByRole("banner").className).toContain("h-11");
+      expect(screen.getByRole("banner").className).toContain("[--bar:--spacing(11)]");
     });
 
     it("says what just happened in place of the branch line, for a moment", async () => {

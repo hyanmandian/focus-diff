@@ -36,8 +36,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@babel/core": "8.1.8",
-    "@playwright/test": "^1.66.0",
+    "@babel/core": "8.1.9",
+    "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2",
@@ -52,12 +52,12 @@
     "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "happy-dom": "^21.0.4",
-    "jscpd": "^5.4.3",
-    "knip": "^6.56.2",
+    "jscpd": "^5.4.4",
+    "knip": "^6.57.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
-    "vite-plus": "1.11.0"
+    "vite-plus": "1.11.1"
   },
   "engines": {
     "node": ">=22"

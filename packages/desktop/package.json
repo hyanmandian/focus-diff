@@ -22,7 +22,7 @@
     "check": "vp check && vp test --coverage && npm run test:compiled && knip && jscpd"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@focus-diff/core": "*",
     "@pierre/diffs": "^1.7.3",
     "@tauri-apps/api": "^2.13.0",

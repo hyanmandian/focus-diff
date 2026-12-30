@@ -32,7 +32,7 @@
     "fsevents@2.3.3": true
   },
   "devDependencies": {
-    "minimatch": "^11.0.13",
+    "minimatch": "^11.0.31",
     "multimatch": "^8.0.0"
   }
 }
